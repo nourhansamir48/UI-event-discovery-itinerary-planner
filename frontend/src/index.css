@@ -3524,6 +3524,12 @@ img {
   color: var(--color-primary);
 }
 
+.navbar-links a.active {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
 /* Right-side actions */
 
 .navbar-actions {

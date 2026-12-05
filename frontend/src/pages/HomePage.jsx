@@ -1,5 +1,7 @@
 import React from "react";
 import { categories, featuredEvents } from "../data/gatherData";
+import { Link } from "react-router-dom";
+
 
 function SearchIcon() {
   return (
@@ -171,9 +173,9 @@ export default function HomePage() {
               type="search"
               placeholder="Search events or cities"
             />
-            <a className="btn primary" href="/explore">
+            <Link className="btn primary" to="/explore">
               Search
-            </a>
+            </Link>
           </div>
 
           <div className="trust">
@@ -195,9 +197,9 @@ export default function HomePage() {
           <div className="floating-card">
             <span>Trending in Berlin</span>
             <strong>
-              <a className="event-link" href="/events/summer-music-festival">
+              <Link className="event-link" to="/events/summer-music-festival">
                 Summer Music Festival
-              </a>
+              </Link>
             </strong>
             <small>2,480 people interested</small>
           </div>
@@ -207,10 +209,10 @@ export default function HomePage() {
       <section className="content-section" aria-labelledby="featured-heading">
         <div className="section-head">
           <h2 id="featured-heading">Featured events</h2>
-          <a href="/explore">
+          <Link to="/explore">
             View all events
             <ArrowRightIcon />
-          </a>
+          </Link>
         </div>
 
         <div className="cards three">

@@ -1,64 +1,45 @@
+import { Routes, Route } from "react-router-dom";
+
 import PublicLayout from "./layouts/PublicLayout";
 import DashboardLayout from "./layouts/DashboardLayout";
+import ScrollToTop from "./components/ScrollToTop";
 
 import HomePage from "./pages/HomePage";
 import ExplorePage from "./pages/ExplorePage";
 import EventDetailsPage from "./pages/EventDetailsPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
 import DashboardPage from "./pages/DashboardPage";
 import ItineraryPage from "./pages/ItineraryPage";
+import ItineraryFormPage from "./pages/ItineraryFormPage";
 import ProfilePage from "./pages/ProfilePage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 function App() {
-  const path = window.location.pathname.replace(/\/$/, "");
+  return (
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="explore" element={<ExplorePage />} />
+          <Route path="events/:id" element={<EventDetailsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
 
-  switch (path) {
-    case "/explore":
-    case "/explore.html":
-      return (
-        <PublicLayout>
-          <ExplorePage />
-        </PublicLayout>
-      );
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
 
-    case "/event-details":
-    case "/event-details.html":
-      return (
-        <PublicLayout>
-          <EventDetailsPage />
-        </PublicLayout>
-      );
-
-    case "/dashboard":
-    case "/dashboard.html":
-      return (
-        <DashboardLayout activePage="/dashboard">
-          <DashboardPage />
-        </DashboardLayout>
-      );
-
-    case "/itinerary":
-    case "/itinerary.html":
-      return (
-        <DashboardLayout activePage="/itinerary">
-          <ItineraryPage />
-        </DashboardLayout>
-      );
-
-    case "/profile":
-    case "/profile.html":
-      return (
-        <DashboardLayout activePage="/profile">
-          <ProfilePage />
-        </DashboardLayout>
-      );
-
-    default:
-      return (
-        <PublicLayout>
-          <HomePage />
-        </PublicLayout>
-      );
-  }
+        <Route element={<DashboardLayout />}>
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="itinerary" element={<ItineraryPage />} />
+          <Route path="itinerary/new" element={<ItineraryFormPage />} />
+          <Route path="itinerary/:id/edit" element={<ItineraryFormPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+        </Route>
+      </Routes>
+    </>
+  );
 }
 
 export default App;

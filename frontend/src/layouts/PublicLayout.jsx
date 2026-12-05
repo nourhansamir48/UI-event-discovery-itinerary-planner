@@ -1,7 +1,8 @@
-﻿import Navbar from "../components/Navbar";
+﻿import { Outlet } from "react-router-dom";
+import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 
-function PublicLayout({ children }) {
+function PublicLayout() {
   return (
     <div className="public-layout">
       <a href="#main-content" className="skip-link">
@@ -11,7 +12,7 @@ function PublicLayout({ children }) {
       <Navbar />
 
       <main id="main-content" className="public-main" tabIndex={-1}>
-        {children}
+        <Outlet />
       </main>
 
       <Footer />
@@ -20,4 +21,3 @@ function PublicLayout({ children }) {
 }
 
 export default PublicLayout;
-

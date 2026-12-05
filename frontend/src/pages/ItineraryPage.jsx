@@ -4,6 +4,7 @@ import {
   itineraryDays,
   itinerarySummary,
 } from "../data/gatherData";
+import { Link } from "react-router-dom";
 
 function CalendarIcon() {
   return (
@@ -85,10 +86,10 @@ export default function ItineraryPage() {
             <CalendarIcon />
             {itinerarySummary.dateRange}
           </span>
-          <a className="btn primary" href="/explore">
+          <Link className="btn primary" to="/itinerary/new">
             <PlusIcon />
             Add event
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -140,7 +141,7 @@ export default function ItineraryPage() {
                 <PlusIcon />
                 <p>
                   Keep the day open or{" "}
-                  <a href="/explore">add an event</a>.
+                  <Link to="/explore">add an event</Link>.
                 </p>
               </div>
             ) : (

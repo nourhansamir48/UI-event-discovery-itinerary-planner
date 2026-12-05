@@ -5,6 +5,7 @@ import {
   savedByType,
   upcomingEvents,
 } from "../data/gatherData";
+import { Link } from "react-router-dom";
 
 const CHART_WIDTH = 600;
 const CHART_HEIGHT = 210;
@@ -321,10 +322,10 @@ export default function DashboardPage() {
             <h2 id="schedule-heading">Upcoming schedule</h2>
             <p>Your next moments</p>
           </div>
-          <a href="/itinerary">
+          <Link to="/itinerary">
             View itinerary
             <ArrowRightIcon />
-          </a>
+          </Link>
         </div>
 
         <ul className="upcoming-list">

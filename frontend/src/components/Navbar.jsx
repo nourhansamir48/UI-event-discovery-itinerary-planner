@@ -1,4 +1,5 @@
-﻿import Logo from "./Logo";
+﻿import { Link, NavLink } from "react-router-dom";
+import Logo from "./Logo";
 
 function Navbar() {
   return (
@@ -6,13 +7,13 @@ function Navbar() {
       <Logo />
 
       <nav className="navbar-links" aria-label="Primary navigation">
-        <a href="/explore">Explore</a>
-        <a href="/itinerary">My Itinerary</a>
-        <a href="/profile">Profile</a>
+        <NavLink to="/explore">Explore</NavLink>
+        <NavLink to="/itinerary">My Itinerary</NavLink>
+        <NavLink to="/profile">Profile</NavLink>
       </nav>
 
       <div className="navbar-actions">
-        <a href="/explore" className="search-btn" aria-label="Search events">
+        <Link to="/explore" className="search-btn" aria-label="Search events">
           <svg
             width="20"
             height="20"
@@ -27,15 +28,14 @@ function Navbar() {
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-        </a>
+        </Link>
 
-        <a href="/login" className="login-btn">
+        <Link to="/login" className="login-btn">
           Log in
-        </a>
+        </Link>
       </div>
     </header>
   );
 }
 
 export default Navbar;
-
