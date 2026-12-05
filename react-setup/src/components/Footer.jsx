@@ -1,6 +1,8 @@
 import Logo from "./Logo";
 import "../styles/Footer.css";
 
+const currentYear = new Date().getFullYear();
+
 function Footer() {
   return (
     <footer className="site-footer">
@@ -33,7 +35,7 @@ function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p>© {new Date().getFullYear()} gather. All rights reserved.</p>
+        <p>© {currentYear} gather. All rights reserved.</p>
 
         <span>Discover. Plan. Experience.</span>
       </div>
