@@ -1,0 +1,91 @@
+
+.shared-button {
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+
+.shared-button.primary {
+  background: var(--color-primary);
+  color: white;
+}
+
+.shared-button.primary:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+
+.shared-button.outline {
+  background: white;
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.shared-button.outline:hover:not(:disabled) {
+  background: var(--color-primary-light);
+}
+
+
+.shared-button.soft {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.shared-button.soft:hover:not(:disabled) {
+  background: #e2dcff;
+}
+
+
+.shared-button.danger {
+  background: #dc2626;
+  color: white;
+}
+
+.shared-button.danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+
+.shared-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
+}
+
+
+.shared-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+
+.shared-button:disabled {
+  background: #e5e7eb;
+  color: #6b7280;
+  border-color: transparent;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+
+.shared-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+
+@media (max-width: 640px) {
+  .shared-button {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+}
