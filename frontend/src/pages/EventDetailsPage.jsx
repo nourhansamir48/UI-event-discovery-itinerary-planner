@@ -1,5 +1,7 @@
 import React from "react";
 import { events } from "../data/gatherData";
+import { Link, useParams } from "react-router-dom";
+import NotFoundPage from "./NotFoundPage";
 
 function CalendarIcon() {
   return (
@@ -104,18 +106,18 @@ function HeartIcon() {
   );
 }
 
-export default function EventDetailsPage({ event, eventId }) {
-  const selectedEvent =
-    event ??
-    (eventId ? events.find((item) => item.id === eventId) : undefined) ??
-    events[0];
+export default function EventDetailsPage() {
+  const { id } = useParams();
+  const selectedEvent = events.find((item) => item.id === id);
+
+  if (!selectedEvent) return <NotFoundPage />;
 
   const isFree = selectedEvent.price === 0;
 
   return (
     <main id="main-content" className="details-page ed-page">
       <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/explore">Explore</a>
+        <Link to="/explore">Explore</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{selectedEvent.title}</span>
       </nav>
@@ -200,9 +202,9 @@ export default function EventDetailsPage({ event, eventId }) {
           <p className="ed-note">
             Times shown in Berlin summer time (CEST).
           </p>
-          <a className="btn outline" href="/explore">
+          <Link className="btn outline" to="/explore">
             Back to Explore
-          </a>
+          </Link>
         </article>
 
         <aside className="booking" aria-labelledby="booking-heading">
@@ -215,9 +217,9 @@ export default function EventDetailsPage({ event, eventId }) {
             </small>
           </div>
           <p>Add {selectedEvent.title} to your weekend itinerary.</p>
-          <a className="btn primary" href="/itinerary">
+          <Link className="btn primary" to="/itinerary">
             Save to itinerary
-          </a>
+          </Link>
           <button
             className="btn outline"
             type="button"

@@ -1,4 +1,5 @@
-﻿import Logo from "./Logo";
+﻿import { NavLink } from "react-router-dom";
+import Logo from "./Logo";
 import {
   LayoutDashboard,
   Compass,
@@ -7,36 +8,15 @@ import {
   UserRound,
 } from "lucide-react";
 
-
 const menuItems = [
-  {
-    name: "Dashboard",
-    path: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    name: "Explore Events",
-    path: "/explore",
-    icon: Compass,
-  },
-  {
-    name: "My Itinerary",
-    path: "/itinerary",
-    icon: CalendarDays,
-  },
-  {
-    name: "Saved Events",
-    path: "/saved",
-    icon: Heart,
-  },
-  {
-    name: "Profile",
-    path: "/profile",
-    icon: UserRound,
-  },
+  { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+  { name: "Explore Events", path: "/explore", icon: Compass },
+  { name: "My Itinerary", path: "/itinerary", icon: CalendarDays },
+  { name: "Saved Events", path: "/saved", icon: Heart },
+  { name: "Profile", path: "/profile", icon: UserRound },
 ];
 
-function Sidebar({ activePage = "/dashboard" }) {
+function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -50,22 +30,15 @@ function Sidebar({ activePage = "/dashboard" }) {
           const Icon = item.icon;
 
           return (
-            <a
-              key={item.path}
-              href={item.path}
-              className={`sidebar-link ${
-                activePage === item.path ? "active" : ""
-              }`}
-              aria-current={activePage === item.path ? "page" : undefined}
-            >
+            <NavLink key={item.path} to={item.path} className="sidebar-link">
               <Icon size={20} aria-hidden="true" />
               <span>{item.name}</span>
-            </a>
+            </NavLink>
           );
         })}
       </nav>
 
-      <a href="/profile" className="sidebar-account">
+      <NavLink to="/profile" className="sidebar-account">
         <div className="account-avatar">
           <UserRound size={20} aria-hidden="true" />
         </div>
@@ -74,10 +47,9 @@ function Sidebar({ activePage = "/dashboard" }) {
           <strong>My Account</strong>
           <span>View profile</span>
         </div>
-      </a>
+      </NavLink>
     </aside>
   );
 }
 
 export default Sidebar;
-

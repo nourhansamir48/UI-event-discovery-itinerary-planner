@@ -1,4 +1,5 @@
 ﻿import { Heart, MapPin, CalendarDays } from "lucide-react";
+import { Link } from "react-router-dom";
 
 function EventCard({
   title,
@@ -43,7 +44,7 @@ function EventCard({
         </div>
 
         <h3 className="event-card-title">
-          {href ? <a href={href}>{title}</a> : title}
+          {href ? <Link to={href}>{title}</Link> : title}
         </h3>
 
         <div className="event-card-location">
@@ -57,13 +58,13 @@ function EventCard({
           </strong>
 
           {href && (
-            <a
+            <Link
               className="event-details-link"
-              href={href}
+              to={href}
               aria-label={`View details for ${title}`}
             >
-              View details â†’
-            </a>
+              View details →
+            </Link>
           )}
         </div>
       </div>

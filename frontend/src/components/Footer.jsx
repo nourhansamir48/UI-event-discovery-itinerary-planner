@@ -1,4 +1,5 @@
-﻿import Logo from "./Logo";
+﻿import { Link } from "react-router-dom";
+import Logo from "./Logo";
 
 const currentYear = new Date().getFullYear();
 
@@ -18,23 +19,23 @@ function Footer() {
         <div className="footer-links">
           <h3>Explore</h3>
 
-          <a href="/">Home</a>
-          <a href="/explore">Discover Events</a>
-          <a href="/itinerary">My Itinerary</a>
-          <a href="/dashboard">Dashboard</a>
+          <Link to="/">Home</Link>
+          <Link to="/explore">Discover Events</Link>
+          <Link to="/itinerary">My Itinerary</Link>
+          <Link to="/dashboard">Dashboard</Link>
         </div>
 
         <div className="footer-links">
           <h3>Account</h3>
 
-          <a href="/login">Log in</a>
-          <a href="/register">Register</a>
-          <a href="/profile">My Profile</a>
+          <Link to="/login">Log in</Link>
+          <Link to="/register">Register</Link>
+          <Link to="/profile">My Profile</Link>
         </div>
       </div>
 
       <div className="footer-bottom">
-        <p>Â© {currentYear} gather. All rights reserved.</p>
+        <p>© {currentYear} gather. All rights reserved.</p>
 
         <span>Discover. Plan. Experience.</span>
       </div>
@@ -43,4 +44,3 @@ function Footer() {
 }
 
 export default Footer;
-
