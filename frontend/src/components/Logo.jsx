@@ -1,5 +1,4 @@
-import "../styles/Logo.css";
-
+﻿
 function Logo() {
   return (
     <a href="/" className="logo" aria-label="gather. home">
@@ -14,3 +13,4 @@ function Logo() {
 }
 
 export default Logo;
+

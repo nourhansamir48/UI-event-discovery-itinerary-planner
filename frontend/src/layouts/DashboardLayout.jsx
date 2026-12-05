@@ -1,5 +1,4 @@
-import Sidebar from "../components/Sidebar";
-import "../styles/Layout.css";
+﻿import Sidebar from "../components/Sidebar";
 
 function DashboardLayout({ children, activePage = "/dashboard" }) {
   return (
@@ -18,3 +17,4 @@ function DashboardLayout({ children, activePage = "/dashboard" }) {
 }
 
 export default DashboardLayout;
+

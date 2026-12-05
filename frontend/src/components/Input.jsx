@@ -1,5 +1,4 @@
-import { useId } from "react";
-import "../styles/Input.css";
+﻿import { useId } from "react";
 
 function Input({
   label,
@@ -52,3 +51,4 @@ function Input({
 }
 
 export default Input;
+

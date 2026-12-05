@@ -4,8 +4,6 @@ import {
   itineraryDays,
   itinerarySummary,
 } from "../data/gatherData";
-import "../../styles.css";
-import "./pages.css";
 
 function CalendarIcon() {
   return (

@@ -1,7 +1,5 @@
 import React from "react";
 import { categories, featuredEvents } from "../data/gatherData";
-import "../../styles.css";
-import "./pages.css";
 
 function SearchIcon() {
   return (

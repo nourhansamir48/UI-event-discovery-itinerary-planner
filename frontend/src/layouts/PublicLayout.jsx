@@ -1,6 +1,5 @@
-import Navbar from "../components/Navbar";
+﻿import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import "../styles/Layout.css";
 
 function PublicLayout({ children }) {
   return (
@@ -21,3 +20,4 @@ function PublicLayout({ children }) {
 }
 
 export default PublicLayout;
+

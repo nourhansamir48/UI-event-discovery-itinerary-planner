@@ -1,5 +1,4 @@
-import "../styles/Card.css";
-
+﻿
 function Card({ children, title, className = "" }) {
   return (
     <div className={`shared-card ${className}`}>
@@ -11,3 +10,4 @@ function Card({ children, title, className = "" }) {
 }
 
 export default Card;
+
