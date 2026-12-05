@@ -1,0 +1,19 @@
+@theme {
+  --color-primary: #6d5ae6;
+  --color-primary-dark: #5140c5;
+  --color-primary-light: #f0edff;
+
+  --color-background: #f8f8fa;
+  --color-surface: #ffffff;
+
+  --color-charcoal: #171717;
+  --color-muted: #6b7280;
+  --color-border: #e5e7eb;
+
+  --color-success: #15803d;
+  --color-danger: #dc2626;
+  --color-warning: #b45309;
+  --color-footer: #211b3e;
+
+  --font-sans: "Inter", Arial, sans-serif;
+}
