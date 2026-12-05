@@ -5,8 +5,6 @@ import {
   savedByType,
   upcomingEvents,
 } from "../data/gatherData";
-import "../../styles.css";
-import "./pages.css";
 
 const CHART_WIDTH = 600;
 const CHART_HEIGHT = 210;

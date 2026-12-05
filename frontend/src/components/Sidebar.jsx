@@ -1,4 +1,4 @@
-import Logo from "./Logo";
+﻿import Logo from "./Logo";
 import {
   LayoutDashboard,
   Compass,
@@ -7,7 +7,6 @@ import {
   UserRound,
 } from "lucide-react";
 
-import "../styles/Sidebar.css";
 
 const menuItems = [
   {
@@ -81,3 +80,4 @@ function Sidebar({ activePage = "/dashboard" }) {
 }
 
 export default Sidebar;
+

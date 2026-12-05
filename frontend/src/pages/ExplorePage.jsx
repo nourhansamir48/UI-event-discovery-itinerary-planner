@@ -1,7 +1,5 @@
 import React from "react";
 import { events } from "../data/gatherData";
-import "../../styles.css";
-import "./pages.css";
 
 function PinIcon() {
   return (

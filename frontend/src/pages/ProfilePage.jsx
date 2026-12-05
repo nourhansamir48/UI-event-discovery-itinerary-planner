@@ -1,7 +1,5 @@
 import React from "react";
 import { profile } from "../data/gatherData";
-import "../../styles.css";
-import "./pages.css";
 
 function UserIcon() {
   return (

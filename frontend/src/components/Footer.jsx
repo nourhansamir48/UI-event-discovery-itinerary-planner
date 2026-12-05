@@ -1,5 +1,4 @@
-import Logo from "./Logo";
-import "../styles/Footer.css";
+﻿import Logo from "./Logo";
 
 const currentYear = new Date().getFullYear();
 
@@ -35,7 +34,7 @@ function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p>© {currentYear} gather. All rights reserved.</p>
+        <p>Â© {currentYear} gather. All rights reserved.</p>
 
         <span>Discover. Plan. Experience.</span>
       </div>
@@ -44,3 +43,4 @@ function Footer() {
 }
 
 export default Footer;
+

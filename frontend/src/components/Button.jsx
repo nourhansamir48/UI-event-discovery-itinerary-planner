@@ -1,5 +1,4 @@
-import "../styles/Button.css";
-
+﻿
 function Button({
   children,
   variant = "primary",
@@ -21,3 +20,4 @@ function Button({
 }
 
 export default Button;
+

@@ -1,5 +1,4 @@
-import Logo from "./Logo";
-import "../styles/Navbar.css";
+﻿import Logo from "./Logo";
 
 function Navbar() {
   return (
@@ -39,3 +38,4 @@ function Navbar() {
 }
 
 export default Navbar;
+

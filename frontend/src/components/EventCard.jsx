@@ -1,5 +1,4 @@
-import { Heart, MapPin, CalendarDays } from "lucide-react";
-import "../styles/EventCard.css";
+﻿import { Heart, MapPin, CalendarDays } from "lucide-react";
 
 function EventCard({
   title,
@@ -63,7 +62,7 @@ function EventCard({
               href={href}
               aria-label={`View details for ${title}`}
             >
-              View details →
+              View details â†’
             </a>
           )}
         </div>
@@ -73,3 +72,4 @@ function EventCard({
 }
 
 export default EventCard;
+
