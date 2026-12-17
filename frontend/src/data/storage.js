@@ -1,7 +1,67 @@
 const USERS_KEY = "gatherUsers";
 const CURRENT_USER_KEY = "gatherCurrentUser";
 const ITINERARY_KEY = "gatherItinerary";
+const THEME_KEY = "gatherTheme";
 const ASYNC_DELAY_MS = 120;
+const pendingOperations = new Map();
+
+export function getStoredTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+export function applyTheme(theme) {
+  const normalized = theme === "dark" ? "dark" : "light";
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.theme = normalized;
+  }
+  if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+    window.dispatchEvent(
+      new CustomEvent("gather-theme-change", { detail: normalized })
+    );
+  }
+  return normalized;
+}
+
+export function saveTheme(theme) {
+  const normalized = theme === "dark" ? "dark" : "light";
+  try {
+    localStorage.setItem(THEME_KEY, normalized);
+  } catch {
+    // Ignore storage quota errors and still apply theme in memory.
+  }
+  return applyTheme(normalized);
+}
+
+export function toggleStoredTheme() {
+  const current =
+    typeof document !== "undefined" && document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme
+      : getStoredTheme();
+  return saveTheme(current === "dark" ? "light" : "dark");
+}
+
+export function startOptimisticOperation(opId, runner) {
+  if (pendingOperations.has(opId)) {
+    return pendingOperations.get(opId);
+  }
+  const promise = Promise.resolve()
+    .then(runner)
+    .finally(() => {
+      setTimeout(() => {
+        pendingOperations.delete(opId);
+      }, 5000);
+    });
+  pendingOperations.set(opId, promise);
+  return promise;
+}
+
+export function getPendingOperation(opId) {
+  return pendingOperations.get(opId) || null;
+}
 
 export const getUsers = () =>
   JSON.parse(localStorage.getItem(USERS_KEY)) || [];
@@ -147,6 +207,23 @@ export async function deleteItineraryItem(id) {
   const nextItems = items.filter((item) => String(item.id) !== String(id));
   writeItineraryStrict(nextItems);
   return id;
+}
+
+export async function reorderItineraryItems(nextItems) {
+  await delay();
+  if (!Array.isArray(nextItems)) {
+    throw new Error("Invalid itinerary order payload.");
+  }
+  const now = new Date().toISOString();
+  const normalized = nextItems.map((item) => {
+    assertValidPayload(item);
+    return {
+      ...item,
+      updatedAt: now,
+    };
+  });
+  writeItineraryStrict(normalized);
+  return normalized;
 }
 
 export function timeToMinutes(timeStr) {

@@ -1,4 +1,5 @@
 ﻿import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 import {
   LayoutDashboard,
   Compass,
@@ -64,6 +65,8 @@ function Sidebar({ activePage = "/dashboard" }) {
           );
         })}
       </nav>
+
+      <ThemeToggle className="theme-toggle-sidebar" showLabel />
 
       <a href="/profile" className="sidebar-account">
         <div className="account-avatar">

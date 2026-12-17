@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import PublicLayout from "./layouts/PublicLayout";
 import DashboardLayout from "./layouts/DashboardLayout";
+import { applyTheme, getStoredTheme } from "./data/storage";
 
 import HomePage from "./pages/HomePage";
 import ExplorePage from "./pages/ExplorePage";
@@ -10,7 +12,15 @@ import ItineraryPage from "./pages/ItineraryPage";
 import ItineraryFormPage from "./pages/ItineraryFormPage";
 import ProfilePage from "./pages/ProfilePage";
 
+if (typeof document !== "undefined") {
+  applyTheme(getStoredTheme());
+}
+
 function App() {
+  useEffect(() => {
+    applyTheme(getStoredTheme());
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>

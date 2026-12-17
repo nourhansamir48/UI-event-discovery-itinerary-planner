@@ -1,4 +1,5 @@
 ﻿import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 
 function Navbar() {
   return (
@@ -12,6 +13,7 @@ function Navbar() {
       </nav>
 
       <div className="navbar-actions">
+        <ThemeToggle className="theme-toggle-navbar" />
         <a href="/explore" className="search-btn" aria-label="Search events">
           <svg
             width="20"
