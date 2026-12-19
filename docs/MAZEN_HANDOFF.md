@@ -1,19 +1,19 @@
 # Mazen handoff — Phase 4 (Explore, Event Details, Dashboard)
 
 Branch: `feature/phase4-mazen-explore-details-dashboard`, based on `origin/main` at `c07fea4`.
-This document describes the code on this branch after commit `3da91d6` plus the saved-toggle and Dashboard commits that follow this doc commit (marked where relevant). Read section 2 before editing any file.
+This document describes the code on this branch at commit `9abb865` (handoff `db769dd`, saved toggle `62eabff`, Dashboard `9abb865`). Read section 2 before editing any file.
 
 ## 1. Status
 
 | Area | State | Notes |
 | --- | --- | --- |
 | `pages/ExplorePage.jsx` | Done | URL-synced filters, debounced keyword, loading / error + Retry / empty states, pagination. |
-| `pages/EventDetailsPage.jsx` | Done | Driven by `useParams().id`; loading / error + Retry / local "Event not found"; attending toggle; "Save to itinerary" link; "Open in Maps" link. |
+| `pages/EventDetailsPage.jsx` | Done | Driven by `useParams().id`; loading / error + Retry / local "Event not found"; attending toggle; saved heart toggle (`62eabff`); "Save to itinerary" link; "Open in Maps" link. |
 | `hooks/useDebounce.js`, `hooks/useFetch.js`, `hooks/useEventFilters.js` | Done | `useFetch` handles loading, error message and `retry()`. |
-| `services/eventsAdapter.js` | Done (seam) | Only data import for pages and hooks. Currently calls the temporary shim. |
-| `services/mazenEventsShim.js` | Temporary | Wraps `data/gatherData.js` + localStorage with a 300 ms delay and a failure flag (`gather:shimFail`). Delete after the adapter swap. |
-| Saved-event toggle | Next commit on this branch | Adds `setSaved` to the shim, `getSavedIds` / `setSaved` to the adapter, and a real heart toggle on Event Details. Before that commit nothing in the UI writes `gather:savedEventIds`. |
-| `pages/DashboardPage.jsx` | In progress | Still the old static page on `gatherData` ("Sarah", `savedEventCount = 12`). Rewritten later on this branch; do not build on the current version. |
+| `services/eventsAdapter.js` | Done (seam) | Only data import for pages and hooks. Exports `getEvents`, `getEventById`, `getAllEvents`, `getSavedEvents`, `getSavedIds`, `setSaved`, `getItineraryItems`, `getAttendingIds`, `setAttending`. Currently calls the temporary shim. |
+| `services/mazenEventsShim.js` | Temporary | Wraps `data/gatherData.js` + localStorage with a 300 ms delay and a failure flag (`gather:shimFail`). Provides `getAllEvents` for the Dashboard. Delete after the adapter swap. |
+| Saved-event toggle | Done (`62eabff`) | Adds `setSaved` to the shim, `getSavedIds` / `setSaved` to the adapter, and a real heart toggle on Event Details. Writes `gather:savedEventIds`. |
+| `pages/DashboardPage.jsx` | Done (`9abb865`) | Loads all events, saved ids, attending ids and itinerary items through one `useFetch`; computes stats, monthly line chart, saved-by-type donut and upcoming schedule with `useMemo`; loading / error + Retry / empty states. `getAllEvents` (adapter + shim) was added in this commit for the Dashboard. |
 
 Blocked on:
 
@@ -29,7 +29,7 @@ Blocked on:
 | --- | --- | --- | --- |
 | `frontend/src/pages/ExplorePage.jsx` | Mazen | Explore page, filters, results | Do not edit without asking |
 | `frontend/src/pages/EventDetailsPage.jsx` | Mazen | Event details page | Do not edit without asking |
-| `frontend/src/pages/DashboardPage.jsx` | Mazen | Dashboard (in progress) | Do not edit without asking |
+| `frontend/src/pages/DashboardPage.jsx` | Mazen | Dashboard | Do not edit without asking |
 | `frontend/src/hooks/useDebounce.js` | Mazen | Debounce hook | Do not edit without asking |
 | `frontend/src/hooks/useFetch.js` | Mazen | Async data hook | Do not edit without asking |
 | `frontend/src/hooks/useEventFilters.js` | Mazen | URL query-string filter state | Do not edit without asking |
@@ -64,12 +64,13 @@ Pages and hooks call the adapter only. No page or hook imports `mazenEventsShim.
 | --- | --- | --- | --- |
 | `getEvents` | `getEvents(filters = {})` | `Promise<{ events: Event[], total: number, page: number, pageSize: number, totalPages: number }>` | Filters + paginates `events`. Accepts response as array or `{ events }` or `{ items }`. Clamps `page` to `1..totalPages`; default `pageSize` is 4. Missing `total` falls back to the returned events length. |
 | `getEventById` | `getEventById(id)` | `Promise<Event \| null>` | `null` for empty id or unknown id. Adapter returns `null` immediately when `id` is falsy. |
+| `getAllEvents` | `getAllEvents()` | `Promise<Event[]>` | Added in the Dashboard commit `9abb865`. Returns every event in the data set with no filters and no pagination (same 300 ms simulated request, same failure flag). **Must return ALL events unpaginated** — the Dashboard computes its stats, monthly chart and saved breakdown from the complete list. Do not return only page 1. |
 | `getSavedEvents` | `getSavedEvents()` | `Promise<Event[]>` | Reads string id array from `gather:savedEventIds`, returns matching events in data order. |
 | `getItineraryItems` | `getItineraryItems()` | `Promise<ItineraryItem[]>` | Calls `getItinerary()` from `data/storage.js` (key `gatherItinerary`), filters to objects. |
 | `getAttendingIds` | `getAttendingIds()` | `Promise<string[]>` | Reads string id array from `gather:attendingEventIds`. Bad/missing JSON returns `[]`. |
 | `setAttending` | `setAttending(eventId, attending)` | `Promise<string[]>` (new full id list) | Runs 300 ms simulated request. Validates non-empty id and that the event exists, dedupes on add, removes on unmark, writes JSON. Throws readable `Error`s. |
-| `getSavedIds` | `getSavedIds()` | `Promise<string[]>` | Added in the saved-toggle commit that follows this doc. Reads `gather:savedEventIds`. |
-| `setSaved` | `setSaved(eventId, saved)` | `Promise<string[]>` (new full id list) | Added in the saved-toggle commit that follows this doc. Same pattern as `setAttending`: 300 ms delay, validate id, dedupe/remove, write `gather:savedEventIds`, readable `Error` on failure. |
+| `getSavedIds` | `getSavedIds()` | `Promise<string[]>` | Added in the saved-toggle commit `62eabff`. Reads `gather:savedEventIds`. |
+| `setSaved` | `setSaved(eventId, saved)` | `Promise<string[]>` (new full id list) | Added in the saved-toggle commit `62eabff`. Same pattern as `setAttending`: 300 ms delay, validate id, dedupe/remove, write `gather:savedEventIds`, readable `Error` on failure. |
 
 All shim calls go through `simulateRequest()`: 300 ms delay, then throw `new Error("Simulated network error: events could not be loaded.")` when `localStorage["gather:shimFail"] === "true"`. Errors thrown by the adapter are shown as-is by `useFetch` (`error.message`).
 
@@ -146,7 +147,7 @@ Category and city filter options are hardcoded in `ExplorePage.jsx`: categories 
    Then compute `totalPages = Math.max(1, Math.ceil(total / pageSize))` and return `{ events: rawEvents.map(normalizeEvent).filter(Boolean), total, page, pageSize, totalPages }`.
 4. Map differing field names inside `normalizeEvent` only. Map a 404 / empty response from `getEventById` to `null`; Event Details treats `null` as "Event not found".
 5. Point `getItineraryItems` at `itineraryService`'s list function. Item shape on this branch: `{ id, eventId, date, startTime, endTime, timeZone, notes, createdAt, updatedAt }`.
-6. Point `getSavedEvents`, `getSavedIds`, `setSaved`, `getAttendingIds`, `setAttending` at the saved/attending endpoints below.
+6. Point `getAllEvents` at an unpaginated all-events source (or aggregate pages inside the adapter). It must return every event — the Dashboard depends on the full list for its stats and charts. Then point `getSavedEvents`, `getSavedIds`, `setSaved`, `getAttendingIds`, `setAttending` at the saved/attending endpoints below.
 7. Rule: **change ONLY `eventsAdapter.js`. Map differing function names there. Never edit pages or hooks to fit the API.**
 8. Run `npm run lint` and `npm run build` in `frontend/`, then test `/explore`, an event details URL and `/dashboard` with the shim failure flag off.
 9. Delete the shim safely afterwards: confirm `git grep -n "mazenEventsShim" -- frontend/src` only shows the adapter import, remove that import, delete `frontend/src/services/mazenEventsShim.js`, and confirm `git grep -n "mazenEventsShim\|gather:shimFail" -- frontend/src` returns nothing.
@@ -155,6 +156,7 @@ Category and city filter options are hardcoded in `ExplorePage.jsx`: categories 
 
 | Adapter function | Expected result | Suggested resource (no auth exists yet, single demo user) |
 | --- | --- | --- |
+| `getAllEvents()` | array of full event objects, unpaginated | `GET /events` without `_page`/`_limit` (or aggregate every page inside the adapter) — the Dashboard needs all events |
 | `getAttendingIds()` | array of event id strings | `GET /attending-events` returning `["summer-music-festival", ...]` or `[{ "eventId": "..." }]` (adapter can map) |
 | `setAttending(eventId, attending)` | full updated array of id strings | `PUT /attending-events/:eventId` to add, `DELETE /attending-events/:eventId` to remove (or `POST` / `DELETE`) |
 | `getSavedIds()` | array of event id strings | `GET /saved-events` |
@@ -192,7 +194,7 @@ Exact route line to add (inside `<Routes>`, inside `PublicLayout`):
 Verified against PR #8 (`feature/react-router`, head `6a225c2`, 2 commits ahead of merge-base `864daaf`, OPEN, `mergeable: CONFLICTING`):
 
 1. **Conflicts with `main`:** `git merge-tree --write-tree --name-only origin/main 6a225c2` reports content conflicts in `frontend/src/App.jsx` and `frontend/src/pages/ItineraryPage.jsx`. Rebase PR #8 onto current `main` first.
-2. **Duplicate / nested `<main id="main-content">`:** PR #8's `PublicLayout.jsx` and `DashboardLayout.jsx` wrap `<Outlet />` in `<main id="main-content">`, while pages still render their own `<main id="main-content">` at PR #8 head: `DashboardPage.jsx:138`, `EventDetailsPage.jsx:118`, `ExplorePage.jsx:29`, `HomePage.jsx:153`, `ItineraryPage.jsx:77`, `ProfilePage.jsx:182`. On this branch `ExplorePage.jsx` and `EventDetailsPage.jsx` already use `<div>`, and `DashboardPage.jsx` will use `<div>` in its upcoming commit. Keep those `<div>` wrappers; remove the page-level `<main>` on the other pages (or remove it from the layouts) so there is exactly one `<main id="main-content">` per page.
+2. **Duplicate / nested `<main id="main-content">`:** PR #8's `PublicLayout.jsx` and `DashboardLayout.jsx` wrap `<Outlet />` in `<main id="main-content">`, while pages still render their own `<main id="main-content">` at PR #8 head: `DashboardPage.jsx:138`, `EventDetailsPage.jsx:118`, `ExplorePage.jsx:29`, `HomePage.jsx:153`, `ItineraryPage.jsx:77`, `ProfilePage.jsx:182`. On this branch `ExplorePage.jsx` and `EventDetailsPage.jsx` already use `<div>`, and `DashboardPage.jsx` uses `<div>` (commit `9abb865`). Keep those `<div>` wrappers; remove the page-level `<main>` on the other pages (or remove it from the layouts) so there is exactly one `<main id="main-content">` per page.
 3. **`EventCard.jsx` links:** on `main`, `EventCard.jsx` still uses plain `<a href>` for title and "View details". PR #8 head (`6a225c2`) already changes both to `<Link to={href}>`. After PR #8 lands, what remains is reconciling props/classes with Explore's inline card (section 6).
 4. **Favicon typo:** PR #8 `frontend/index.html` changes `<link rel="icon" ... href="/favicon.svg" />` to `to="/favicon.svg"`. Change it back to `href` (an unknown `to` attribute is ignored, so the favicon breaks).
 5. **Edit route mismatch:** PR #8 `App.jsx` declares `itinerary/:id/edit`, but `main` declares `/itinerary/edit/:id` and Nehal's `ItineraryPage.jsx` links to `/itinerary/edit/${item.id}`. Keep `/itinerary/edit/:id` (or change Nehal's link too, with her agreement).
@@ -248,7 +250,7 @@ Note for Anas: PR #8's branch snapshot of `ItineraryFormPage.jsx` predates this 
 
 - One owner per file (section 2). Ask in the group before editing another owner's file.
 - Pull / rebase `origin/main` before starting work. Do not force-push shared branches.
-- Do not rename adapter exports or change their return shapes: `getEvents`, `getEventById`, `getSavedEvents`, `getItineraryItems`, `getAttendingIds`, `setAttending`, `getSavedIds`, `setSaved`.
+- Do not rename adapter exports or change their return shapes: `getEvents`, `getEventById`, `getAllEvents`, `getSavedEvents`, `getItineraryItems`, `getAttendingIds`, `setAttending`, `getSavedIds`, `setSaved`.
 - Pages and hooks import `eventsAdapter.js` only — never the shim, never `gatherData` for events. Only the adapter imports services / the shim.
 - Delete `mazenEventsShim.js` only through the checklist in section 4.4.
 - localStorage keys written by this branch are namespaced: `gather:attendingEventIds`, `gather:savedEventIds`, and the shim-only `gather:shimFail`. Do not rename them; do not touch Nehal's `gatherItinerary`, `gatherUsers`, `gatherCurrentUser`.
@@ -296,7 +298,7 @@ Other useful keys while testing: `localStorage.removeItem("gather:attendingEvent
 
 | Owner | Ask | Status |
 | --- | --- | --- |
-| Norhan | Confirm field names in your events API match section 4.3 (or map them in `normalizeEvent`). Add `latitude`/`longitude` (or `coordinates`) and `timeZone` to events. Point adapter at `eventsService` / `itineraryService` / `api.js`. Provide saved + attending endpoints (section 4.5). | Waiting |
+| Norhan | Confirm field names in your events API match section 4.3 (or map them in `normalizeEvent`). Add `latitude`/`longitude` (or `coordinates`) and `timeZone` to events. Point adapter at `eventsService` / `itineraryService` / `api.js`. Provide saved + attending endpoints (section 4.5) and an unpaginated all-events source for `getAllEvents`. | Waiting |
 | Anas | Rebase PR #8 onto `origin/main`, resolve conflicts in `App.jsx` and `ItineraryPage.jsx`, fix the favicon `to=` typo, remove duplicate `<main id="main-content">`, keep `/itinerary/edit/:id`, and merge. Add/keep `<Route path="/events/:id" element={<EventDetailsPage />} />` inside `PublicLayout`. | Waiting |
 | Nehal | Read `?eventId=` in `ItineraryFormPage.jsx` in create mode and preselect the matching event (section 7). | Waiting |
 
