@@ -79,6 +79,19 @@ export async function getEvents(filters = {}) {
 }
 
 /**
+ * Fetches every event without pagination. Used by the dashboard.
+ *
+ * @returns {Promise<object[]>}
+ */
+export async function getAllEvents() {
+  const response = await shim.getAllEvents();
+  const rawEvents = Array.isArray(response)
+    ? response
+    : (response?.events ?? response?.items ?? []);
+  return rawEvents.map(normalizeEvent).filter(Boolean);
+}
+
+/**
  * Fetches a single event by id. Returns null when the event does not exist.
  *
  * @param {string} id - Event id.

@@ -78,6 +78,16 @@ function toNumberOrNull(value) {
 }
 
 /**
+ * Returns every event without filtering or pagination (used by the dashboard).
+ *
+ * @returns {Promise<object[]>}
+ */
+export async function getAllEvents() {
+  await simulateRequest();
+  return events;
+}
+
+/**
  * Returns one page of events that match the supplied filters.
  *
  * @param {object} [filters] - { q, category, city, price, minPrice, maxPrice, from, to, page }
