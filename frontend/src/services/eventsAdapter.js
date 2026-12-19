@@ -1,15 +1,15 @@
 /**
  * Single data seam for Mazen's Phase 4 pages.
  *
- * Hooks import from this adapter only, and this adapter imports from the temporary shim.
+ * Hooks and pages import from this adapter only, and this adapter imports from the temporary shim.
  *
  * WHEN NORHAN'S eventsService/itineraryService LAND:
  * 1. Replace the shim import below with imports from Norhan's service files.
- * 2. Point fetchEvents at her get-events function and keep returning
+ * 2. Point getEvents at her get-events function and keep returning
  *    { events, total, page, pageSize, totalPages } from this file.
- * 3. Point fetchEventById at her single-event function; map a 404/null response to null.
- * 4. Point fetchSavedEvents at her saved-events function (or saved ids + events lookup).
- * 5. Point fetchItineraryItems at itineraryService's list function.
+ * 3. Point getEventById at her single-event function; map a 404/null response to null.
+ * 4. Point getSavedEvents at her saved-events function (or saved ids + events lookup).
+ * 5. Point getItineraryItems at itineraryService's list function.
  * 6. If her field names differ, map them inside normalizeEvent below.
  * 7. Delete mazenEventsShim.js once the swap is verified.
  */
@@ -54,7 +54,7 @@ function normalizeEvent(raw) {
  * @param {object} [filters] - Keyword, category, city, price, date and page filters.
  * @returns {Promise<{events: object[], total: number, page: number, pageSize: number, totalPages: number}>}
  */
-export async function fetchEvents(filters = {}) {
+export async function getEvents(filters = {}) {
   const response = await shim.getEvents(filters);
   const rawEvents = Array.isArray(response)
     ? response
@@ -80,7 +80,7 @@ export async function fetchEvents(filters = {}) {
  * @param {string} id - Event id.
  * @returns {Promise<object|null>}
  */
-export async function fetchEventById(id) {
+export async function getEventById(id) {
   if (!id) return null;
   const raw = await shim.getEventById(id);
   return raw ? normalizeEvent(raw) : null;
@@ -91,7 +91,7 @@ export async function fetchEventById(id) {
  *
  * @returns {Promise<object[]>}
  */
-export async function fetchSavedEvents() {
+export async function getSavedEvents() {
   const response = await shim.getSavedEvents();
   const rawEvents = Array.isArray(response)
     ? response
@@ -104,7 +104,7 @@ export async function fetchSavedEvents() {
  *
  * @returns {Promise<object[]>}
  */
-export async function fetchItineraryItems() {
+export async function getItineraryItems() {
   const response = await shim.getItineraryItems();
   const rawItems = Array.isArray(response)
     ? response

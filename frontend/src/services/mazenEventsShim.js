@@ -69,7 +69,7 @@ function toNumberOrNull(value) {
 /**
  * Returns one page of events that match the supplied filters.
  *
- * @param {object} [filters] - { q, category, city, priceType, minPrice, maxPrice, dateFrom, dateTo, page }
+ * @param {object} [filters] - { q, category, city, price, minPrice, maxPrice, from, to, page }
  * @returns {Promise<{events: object[], total: number, page: number, pageSize: number, totalPages: number}>}
  */
 export async function getEvents(filters = {}) {
@@ -78,11 +78,11 @@ export async function getEvents(filters = {}) {
   const keyword = String(filters.q ?? "").trim().toLowerCase();
   const category = String(filters.category ?? "").trim().toLowerCase();
   const city = String(filters.city ?? "").trim().toLowerCase();
-  const priceType = String(filters.priceType ?? "all").toLowerCase();
+  const priceType = String(filters.price ?? "all").toLowerCase();
   const minPrice = toNumberOrNull(filters.minPrice);
   const maxPrice = toNumberOrNull(filters.maxPrice);
-  const dateFrom = String(filters.dateFrom ?? "").trim();
-  const dateTo = String(filters.dateTo ?? "").trim();
+  const dateFrom = String(filters.from ?? "").trim();
+  const dateTo = String(filters.to ?? "").trim();
 
   const filtered = events.filter((event) => {
     const matchesKeyword =
