@@ -13,6 +13,7 @@ const SHIM_DELAY_MS = 300;
 const DEFAULT_PAGE_SIZE = 4;
 const SHIM_FAILURE_KEY = "gather:shimFail";
 const SAVED_IDS_KEY = "gather:savedEventIds";
+const ATTENDING_IDS_KEY = "gather:attendingEventIds";
 
 /**
  * Lets you force the next shim calls to fail so the error/retry UI can be tested.
@@ -48,15 +49,24 @@ async function simulateRequest() {
   }
 }
 
-function readSavedIds() {
+function readStoredIds(key) {
   try {
-    const raw = localStorage.getItem(SAVED_IDS_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed.filter((id) => typeof id === "string");
   } catch {
     return [];
+  }
+}
+
+function writeStoredIds(key, ids) {
+  try {
+    localStorage.setItem(key, JSON.stringify(ids));
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -159,8 +169,46 @@ export async function getEventById(id) {
  */
 export async function getSavedEvents() {
   await simulateRequest();
-  const savedIds = readSavedIds();
+  const savedIds = readStoredIds(SAVED_IDS_KEY);
   return events.filter((event) => savedIds.includes(event.id));
+}
+
+/**
+ * Returns the event ids the visitor marked as attending.
+ *
+ * @returns {Promise<string[]>}
+ */
+export async function getAttendingIds() {
+  await simulateRequest();
+  return readStoredIds(ATTENDING_IDS_KEY);
+}
+
+/**
+ * Marks or unmarks an event as attending and returns the updated id list.
+ *
+ * @param {string} eventId - Id of the event to update.
+ * @param {boolean} attending - true to mark as attending, false to remove.
+ * @returns {Promise<string[]>}
+ */
+export async function setAttending(eventId, attending) {
+  await simulateRequest();
+  const id = String(eventId ?? "").trim();
+  if (!id) {
+    throw new Error("A valid event id is required.");
+  }
+  if (!events.some((event) => event.id === id)) {
+    throw new Error("This event no longer exists.");
+  }
+
+  const currentIds = readStoredIds(ATTENDING_IDS_KEY);
+  const nextIds = attending
+    ? Array.from(new Set([...currentIds, id]))
+    : currentIds.filter((storedId) => storedId !== id);
+
+  if (!writeStoredIds(ATTENDING_IDS_KEY, nextIds)) {
+    throw new Error("Could not save attendance. Browser storage is unavailable.");
+  }
+  return nextIds;
 }
 
 /**

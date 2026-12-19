@@ -10,8 +10,9 @@
  * 3. Point getEventById at her single-event function; map a 404/null response to null.
  * 4. Point getSavedEvents at her saved-events function (or saved ids + events lookup).
  * 5. Point getItineraryItems at itineraryService's list function.
- * 6. If her field names differ, map them inside normalizeEvent below.
- * 7. Delete mazenEventsShim.js once the swap is verified.
+ * 6. Point getAttendingIds/setAttending at her attendance endpoints.
+ * 7. If her field names differ, map them inside normalizeEvent below.
+ * 8. Delete mazenEventsShim.js once the swap is verified.
  */
 
 import * as shim from "./mazenEventsShim";
@@ -33,6 +34,9 @@ function normalizeEvent(raw) {
     categorySlug: raw.categorySlug ?? category.toLowerCase(),
     date: raw.date ?? "",
     dateTime: raw.dateTime ?? "",
+    weekday: raw.weekday ?? "",
+    timeRange: raw.timeRange ?? "",
+    timeZone: raw.timeZone ?? "",
     venue: raw.venue ?? "",
     city: raw.city ?? "",
     address: raw.address ?? "",
@@ -110,4 +114,26 @@ export async function getItineraryItems() {
     ? response
     : (response?.items ?? []);
   return rawItems.filter((item) => item && typeof item === "object");
+}
+
+/**
+ * Returns the ids of events the visitor marked as attending.
+ *
+ * @returns {Promise<string[]>}
+ */
+export async function getAttendingIds() {
+  const ids = await shim.getAttendingIds();
+  return Array.isArray(ids) ? ids.map(String) : [];
+}
+
+/**
+ * Marks or unmarks an event as attending and returns the updated id list.
+ *
+ * @param {string} eventId - Id of the event to update.
+ * @param {boolean} attending - true to mark as attending, false to remove.
+ * @returns {Promise<string[]>}
+ */
+export async function setAttending(eventId, attending) {
+  const ids = await shim.setAttending(eventId, attending);
+  return Array.isArray(ids) ? ids.map(String) : [];
 }
