@@ -5,7 +5,9 @@ import useFetch from "../hooks/useFetch";
 import {
   getAttendingIds,
   getEventById,
+  getSavedIds,
   setAttending,
+  setSaved,
 } from "../services/eventsAdapter";
 
 function CalendarIcon() {
@@ -91,6 +93,26 @@ function CheckIcon() {
   );
 }
 
+function HeartIcon({ filled = false }) {
+  return (
+    <svg
+      className="icon"
+      aria-hidden="true"
+      focusable="false"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+    </svg>
+  );
+}
+
 function Breadcrumbs({ current }) {
   return (
     <nav className="breadcrumbs" aria-label="Breadcrumb">
@@ -101,12 +123,20 @@ function Breadcrumbs({ current }) {
   );
 }
 
-function EventDetailsContent({ event, initialAttendingIds }) {
+function EventDetailsContent({
+  event,
+  initialAttendingIds,
+  initialSavedIds,
+}) {
   const [attendingIds, setAttendingIds] = useState(initialAttendingIds);
   const [attendingPending, setAttendingPending] = useState(false);
   const [attendingMessage, setAttendingMessage] = useState("");
+  const [savedIds, setSavedIds] = useState(initialSavedIds);
+  const [savedPending, setSavedPending] = useState(false);
+  const [savedMessage, setSavedMessage] = useState("");
 
   const isAttending = attendingIds.includes(event.id);
+  const isSaved = savedIds.includes(event.id);
   const isFree = event.price === 0;
 
   const highlights = Array.isArray(event.highlights)
@@ -157,14 +187,64 @@ function EventDetailsContent({ event, initialAttendingIds }) {
     }
   }
 
+  async function handleSaveClick() {
+    if (savedPending) return;
+
+    const nextSaved = !isSaved;
+    setSavedPending(true);
+    setSavedMessage("");
+
+    try {
+      const nextIds = await setSaved(event.id, nextSaved);
+      setSavedIds(nextIds);
+      setSavedMessage(
+        nextSaved ? "Saved to your events" : "Removed from saved events"
+      );
+    } catch (caughtError) {
+      setSavedMessage(
+        caughtError instanceof Error && caughtError.message.trim()
+          ? `Could not update saved events: ${caughtError.message}`
+          : "Could not update saved events. Please try again."
+      );
+    } finally {
+      setSavedPending(false);
+    }
+  }
+
   return (
     <>
       <Breadcrumbs current={event.title} />
 
       {event.image && (
-        <div className="details-hero">
-          <img src={event.image} alt={event.imageAlt} />
-        </div>
+        <>
+          <div className="details-hero">
+            <img src={event.image} alt={event.imageAlt} />
+            <button
+              className={isSaved ? "save saved" : "save"}
+              type="button"
+              onClick={handleSaveClick}
+              disabled={savedPending}
+              aria-busy={savedPending}
+              aria-pressed={isSaved}
+              aria-label={isSaved ? "Remove from saved" : "Save event"}
+              aria-describedby="save-status"
+              style={
+                savedPending ? { opacity: 0.7, cursor: "wait" } : undefined
+              }
+            >
+              <HeartIcon filled={isSaved} />
+            </button>
+          </div>
+          <p
+            id="save-status"
+            className="ed-note"
+            role="status"
+            aria-live="polite"
+            style={{ margin: "8px 0 0" }}
+          >
+            {savedMessage}
+          </p>
+        </>
       )}
 
       <div className="details-grid">
@@ -328,11 +408,12 @@ function EventDetailsContent({ event, initialAttendingIds }) {
 export default function EventDetailsPage() {
   const { id } = useParams();
   const { data, loading, error, retry } = useFetch(async () => {
-    const [event, attendingIds] = await Promise.all([
+    const [event, attendingIds, savedIds] = await Promise.all([
       getEventById(id),
       getAttendingIds(),
+      getSavedIds(),
     ]);
-    return { event, attendingIds };
+    return { event, attendingIds, savedIds };
   }, [id]);
 
   const event = data?.event ?? null;
@@ -400,6 +481,7 @@ export default function EventDetailsPage() {
         <EventDetailsContent
           event={event}
           initialAttendingIds={data.attendingIds ?? []}
+          initialSavedIds={data.savedIds ?? []}
         />
       )}
     </div>

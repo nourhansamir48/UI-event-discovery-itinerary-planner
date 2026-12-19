@@ -2,8 +2,9 @@
  * TEMPORARY - replace with Norhan's eventsService/itineraryService when merged. Same signatures.
  *
  * This shim wraps the static gatherData with a small simulated network delay so the
- * Phase 4 pages can be built before the API exists. It also reads the saved-event ids
- * and the itinerary items that are stored locally by the rest of the app.
+ * Phase 4 pages can be built before the API exists. It also reads and writes the
+ * saved-event ids, the attending-event ids and the itinerary items that are stored
+ * locally by the rest of the app.
  */
 
 import { events } from "../data/gatherData";
@@ -174,6 +175,16 @@ export async function getSavedEvents() {
 }
 
 /**
+ * Returns the event ids the visitor saved.
+ *
+ * @returns {Promise<string[]>}
+ */
+export async function getSavedIds() {
+  await simulateRequest();
+  return readStoredIds(SAVED_IDS_KEY);
+}
+
+/**
  * Returns the event ids the visitor marked as attending.
  *
  * @returns {Promise<string[]>}
@@ -181,6 +192,43 @@ export async function getSavedEvents() {
 export async function getAttendingIds() {
   await simulateRequest();
   return readStoredIds(ATTENDING_IDS_KEY);
+}
+
+async function updateStoredIds(key, eventId, enabled, storageErrorMessage) {
+  await simulateRequest();
+  const id = String(eventId ?? "").trim();
+  if (!id) {
+    throw new Error("A valid event id is required.");
+  }
+  if (!events.some((event) => event.id === id)) {
+    throw new Error("This event no longer exists.");
+  }
+
+  const currentIds = readStoredIds(key);
+  const nextIds = enabled
+    ? Array.from(new Set([...currentIds, id]))
+    : currentIds.filter((storedId) => storedId !== id);
+
+  if (!writeStoredIds(key, nextIds)) {
+    throw new Error(storageErrorMessage);
+  }
+  return nextIds;
+}
+
+/**
+ * Saves or removes a saved event and returns the updated id list.
+ *
+ * @param {string} eventId - Id of the event to update.
+ * @param {boolean} saved - true to save, false to remove.
+ * @returns {Promise<string[]>}
+ */
+export async function setSaved(eventId, saved) {
+  return updateStoredIds(
+    SAVED_IDS_KEY,
+    eventId,
+    saved,
+    "Could not update saved events. Browser storage is unavailable."
+  );
 }
 
 /**
@@ -191,24 +239,12 @@ export async function getAttendingIds() {
  * @returns {Promise<string[]>}
  */
 export async function setAttending(eventId, attending) {
-  await simulateRequest();
-  const id = String(eventId ?? "").trim();
-  if (!id) {
-    throw new Error("A valid event id is required.");
-  }
-  if (!events.some((event) => event.id === id)) {
-    throw new Error("This event no longer exists.");
-  }
-
-  const currentIds = readStoredIds(ATTENDING_IDS_KEY);
-  const nextIds = attending
-    ? Array.from(new Set([...currentIds, id]))
-    : currentIds.filter((storedId) => storedId !== id);
-
-  if (!writeStoredIds(ATTENDING_IDS_KEY, nextIds)) {
-    throw new Error("Could not save attendance. Browser storage is unavailable.");
-  }
-  return nextIds;
+  return updateStoredIds(
+    ATTENDING_IDS_KEY,
+    eventId,
+    attending,
+    "Could not save attendance. Browser storage is unavailable."
+  );
 }
 
 /**

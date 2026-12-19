@@ -8,9 +8,9 @@
  * 2. Point getEvents at her get-events function and keep returning
  *    { events, total, page, pageSize, totalPages } from this file.
  * 3. Point getEventById at her single-event function; map a 404/null response to null.
- * 4. Point getSavedEvents at her saved-events function (or saved ids + events lookup).
+ * 4. Point getSavedEvents/getSavedIds/setSaved at her saved-events functions (or saved ids + events lookup).
  * 5. Point getItineraryItems at itineraryService's list function.
- * 6. Point getAttendingIds/setAttending at her attendance endpoints.
+ * 6. Point getAttendingIds/setAttending/getSavedIds/setSaved at her attendance and saved endpoints.
  * 7. If her field names differ, map them inside normalizeEvent below.
  * 8. Delete mazenEventsShim.js once the swap is verified.
  */
@@ -101,6 +101,28 @@ export async function getSavedEvents() {
     ? response
     : (response?.events ?? response?.items ?? []);
   return rawEvents.map(normalizeEvent).filter(Boolean);
+}
+
+/**
+ * Returns the ids of events the visitor saved.
+ *
+ * @returns {Promise<string[]>}
+ */
+export async function getSavedIds() {
+  const ids = await shim.getSavedIds();
+  return Array.isArray(ids) ? ids.map(String) : [];
+}
+
+/**
+ * Saves or removes a saved event and returns the updated id list.
+ *
+ * @param {string} eventId - Id of the event to update.
+ * @param {boolean} saved - true to save, false to remove.
+ * @returns {Promise<string[]>}
+ */
+export async function setSaved(eventId, saved) {
+  const ids = await shim.setSaved(eventId, saved);
+  return Array.isArray(ids) ? ids.map(String) : [];
 }
 
 /**
