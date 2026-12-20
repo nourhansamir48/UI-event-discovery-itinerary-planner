@@ -47,6 +47,14 @@ function App() {
           }
         />
         <Route
+          path="/events/:id"
+          element={
+            <PublicLayout>
+              <EventDetailsPage />
+            </PublicLayout>
+          }
+        />
+        <Route
           path="/dashboard"
           element={
             <DashboardLayout activePage="/dashboard">
