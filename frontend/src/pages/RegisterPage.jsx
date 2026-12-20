@@ -3,9 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout";
 import Input from "../components/Input";
 import Button from "../components/Button";
-import { getUsers, saveUsers, setCurrentUser } from "../data/storage";
-function RegisterPage() {
+import { useAuth } from "../context/AuthContext";function RegisterPage() {
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [errors, setErrors] = useState({});
   function handleChange(e) {
@@ -14,23 +14,9 @@ function RegisterPage() {
   }
   function handleSubmit(e) {
     e.preventDefault();
-    const newErrors = {};
-    const email = form.email.trim().toLowerCase();
-    const users = getUsers();
-    if (form.name.trim().length < 2)
-      newErrors.name = "Full name must be at least 2 characters.";
-    if (email === "") newErrors.email = "Email is required.";
-    else if (!email.includes("@"))
-      newErrors.email = "Please enter a valid email.";
-    else if (users.some((u) => u.email === email))
-      newErrors.email = "This email is already registered.";
-    if (form.password.length < 6)
-      newErrors.password = "Password must be at least 6 characters.";
-    if (Object.keys(newErrors).length > 0) return setErrors(newErrors);
-    const newUser = { name: form.name.trim(), email, password: form.password };
-    saveUsers([...users, newUser]);
-    setCurrentUser({ name: newUser.name, email });
-    navigate("/dashboard");
+    const result = register(form.name, form.email, form.password);
+    if (!result.ok) return setErrors(result.errors);
+    navigate("/dashboard", { replace: true });
   }
   return (
     <AuthLayout image="https://images.unsplash.com/photo-1603787935137-58167f55336f?auto=format&fit=crop&w=1200&q=88">

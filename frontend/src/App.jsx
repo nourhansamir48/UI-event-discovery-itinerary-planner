@@ -1,6 +1,8 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import PublicLayout from "./layouts/PublicLayout";
 import DashboardLayout from "./layouts/DashboardLayout";
+import ScrollToTop from "./components/ScrollToTop";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 import HomePage from "./pages/HomePage";
 import ExplorePage from "./pages/ExplorePage";
@@ -9,134 +11,63 @@ import DashboardPage from "./pages/DashboardPage";
 import ItineraryPage from "./pages/ItineraryPage";
 import ItineraryFormPage from "./pages/ItineraryFormPage";
 import ProfilePage from "./pages/ProfilePage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import NotFoundPage from "./pages/NotFoundPage";
+
+function PublicShell() {
+  return (
+    <PublicLayout>
+      <Outlet />
+    </PublicLayout>
+  );
+}
+
+function DashboardShell({ activePage }) {
+  return (
+    <DashboardLayout activePage={activePage}>
+      <Outlet />
+    </DashboardLayout>
+  );
+}
 
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
-        <Route
-          path="/explore"
-          element={
-            <PublicLayout>
-              <ExplorePage />
-            </PublicLayout>
-          }
-        />
-        <Route
-          path="/explore.html"
-          element={
-            <PublicLayout>
-              <ExplorePage />
-            </PublicLayout>
-          }
-        />
-        <Route
-          path="/event-details"
-          element={
-            <PublicLayout>
-              <EventDetailsPage />
-            </PublicLayout>
-          }
-        />
-        <Route
-          path="/event-details.html"
-          element={
-            <PublicLayout>
-              <EventDetailsPage />
-            </PublicLayout>
-          }
-        />
-        <Route
-          path="/dashboard"
-          element={
-            <DashboardLayout activePage="/dashboard">
-              <DashboardPage />
-            </DashboardLayout>
-          }
-        />
-        <Route
-          path="/dashboard.html"
-          element={
-            <DashboardLayout activePage="/dashboard">
-              <DashboardPage />
-            </DashboardLayout>
-          }
-        />
-        <Route
-          path="/itinerary"
-          element={
-            <DashboardLayout activePage="/itinerary">
-              <ItineraryPage />
-            </DashboardLayout>
-          }
-        />
-        <Route
-          path="/itinerary.html"
-          element={
-            <DashboardLayout activePage="/itinerary">
-              <ItineraryPage />
-            </DashboardLayout>
-          }
-        />
-        <Route
-          path="/itinerary/new"
-          element={
-            <DashboardLayout activePage="/itinerary">
-              <ItineraryFormPage />
-            </DashboardLayout>
-          }
-        />
-        <Route
-          path="/itinerary/edit/:id"
-          element={
-            <DashboardLayout activePage="/itinerary">
-              <ItineraryFormPage />
-            </DashboardLayout>
-          }
-        />
-        <Route
-          path="/itinerary-form"
-          element={
-            <DashboardLayout activePage="/itinerary">
-              <ItineraryFormPage />
-            </DashboardLayout>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <DashboardLayout activePage="/profile">
-              <ProfilePage />
-            </DashboardLayout>
-          }
-        />
-        <Route
-          path="/profile.html"
-          element={
-            <DashboardLayout activePage="/profile">
-              <ProfilePage />
-            </DashboardLayout>
-          }
-        />
-        <Route
-          path="/"
-          element={
-            <PublicLayout>
-              <HomePage />
-            </PublicLayout>
-          }
-        />
-        <Route
-          path="*"
-          element={
-            <PublicLayout>
-              <HomePage />
-            </PublicLayout>
-          }
-        />
+        <Route element={<PublicShell />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/explore" element={<ExplorePage />} />
+          <Route path="/events/:id" element={<EventDetailsPage />} />
+          <Route path="/event-details" element={<Navigate to="/explore" replace />} />
+        </Route>
+
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route element={<DashboardShell activePage="/dashboard" />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
+          <Route element={<DashboardShell activePage="/itinerary" />}>
+            <Route path="/itinerary" element={<ItineraryPage />} />
+            <Route path="/itinerary/new" element={<ItineraryFormPage />} />
+            <Route path="/itinerary/edit/:id" element={<ItineraryFormPage />} />
+            <Route path="/itinerary-form" element={<ItineraryFormPage />} />
+          </Route>
+          <Route element={<DashboardShell activePage="/profile" />}>
+            <Route path="/profile" element={<ProfilePage />} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<PublicShell />}>
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );
 }
 
 export default App;
+
