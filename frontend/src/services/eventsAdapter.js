@@ -15,7 +15,8 @@
  * 8. Delete mazenEventsShim.js once the swap is verified.
  */
 
-import * as shim from "./mazenEventsShim";
+import * as eventsService from "./eventsService.js";
+import { fetchItinerary } from "./itineraryService.js";
 
 const DEFAULT_PAGE_SIZE = 4;
 
@@ -59,7 +60,7 @@ function normalizeEvent(raw) {
  * @returns {Promise<{events: object[], total: number, page: number, pageSize: number, totalPages: number}>}
  */
 export async function getEvents(filters = {}) {
-  const response = await shim.getEvents(filters);
+  const response = await eventsService.getEvents(filters);
   const rawEvents = Array.isArray(response)
     ? response
     : (response?.events ?? response?.items ?? []);
@@ -84,7 +85,7 @@ export async function getEvents(filters = {}) {
  * @returns {Promise<object[]>}
  */
 export async function getAllEvents() {
-  const response = await shim.getAllEvents();
+  const response = await eventsService.getAllEvents();
   const rawEvents = Array.isArray(response)
     ? response
     : (response?.events ?? response?.items ?? []);
@@ -99,7 +100,7 @@ export async function getAllEvents() {
  */
 export async function getEventById(id) {
   if (!id) return null;
-  const raw = await shim.getEventById(id);
+  const raw = await eventsService.getEventById(id);
   return raw ? normalizeEvent(raw) : null;
 }
 
@@ -109,7 +110,7 @@ export async function getEventById(id) {
  * @returns {Promise<object[]>}
  */
 export async function getSavedEvents() {
-  const response = await shim.getSavedEvents();
+  const response = await eventsService.getSavedEvents();
   const rawEvents = Array.isArray(response)
     ? response
     : (response?.events ?? response?.items ?? []);
@@ -122,7 +123,7 @@ export async function getSavedEvents() {
  * @returns {Promise<string[]>}
  */
 export async function getSavedIds() {
-  const ids = await shim.getSavedIds();
+  const ids = await eventsService.getSavedIds();
   return Array.isArray(ids) ? ids.map(String) : [];
 }
 
@@ -134,7 +135,7 @@ export async function getSavedIds() {
  * @returns {Promise<string[]>}
  */
 export async function setSaved(eventId, saved) {
-  const ids = await shim.setSaved(eventId, saved);
+  const ids = await eventsService.setSaved(eventId, saved);
   return Array.isArray(ids) ? ids.map(String) : [];
 }
 
@@ -144,7 +145,7 @@ export async function setSaved(eventId, saved) {
  * @returns {Promise<object[]>}
  */
 export async function getItineraryItems() {
-  const response = await shim.getItineraryItems();
+  const response = await fetchItinerary();
   const rawItems = Array.isArray(response)
     ? response
     : (response?.items ?? []);
@@ -157,7 +158,7 @@ export async function getItineraryItems() {
  * @returns {Promise<string[]>}
  */
 export async function getAttendingIds() {
-  const ids = await shim.getAttendingIds();
+  const ids = await eventsService.getAttendingIds();
   return Array.isArray(ids) ? ids.map(String) : [];
 }
 
@@ -169,6 +170,6 @@ export async function getAttendingIds() {
  * @returns {Promise<string[]>}
  */
 export async function setAttending(eventId, attending) {
-  const ids = await shim.setAttending(eventId, attending);
+  const ids = await eventsService.setAttending(eventId, attending);
   return Array.isArray(ids) ? ids.map(String) : [];
 }
