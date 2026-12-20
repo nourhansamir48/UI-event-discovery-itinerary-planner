@@ -6,6 +6,8 @@ import {
   Heart,
   UserRound,
 } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 
 const menuItems = [
@@ -36,7 +38,16 @@ const menuItems = [
   },
 ];
 
-function Sidebar({ activePage = "/dashboard" }) {
+function Sidebar() {
+
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login", { replace: true });
+  }
+
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -50,22 +61,21 @@ function Sidebar({ activePage = "/dashboard" }) {
           const Icon = item.icon;
 
           return (
-            <a
+                        <NavLink
               key={item.path}
-              href={item.path}
-              className={`sidebar-link ${
-                activePage === item.path ? "active" : ""
-              }`}
-              aria-current={activePage === item.path ? "page" : undefined}
+              to={item.path}
+              className={({ isActive }) =>
+                `sidebar-link ${isActive ? "active" : ""}`
+              }
             >
               <Icon size={20} aria-hidden="true" />
               <span>{item.name}</span>
-            </a>
+            </NavLink>
           );
         })}
       </nav>
 
-      <a href="/profile" className="sidebar-account">
+      <NavLink to="/profile" className="sidebar-account">
         <div className="account-avatar">
           <UserRound size={20} aria-hidden="true" />
         </div>
@@ -74,7 +84,11 @@ function Sidebar({ activePage = "/dashboard" }) {
           <strong>My Account</strong>
           <span>View profile</span>
         </div>
-      </a>
+      </NavLink>
+      <button type="button" className="sidebar-link" onClick={handleLogout}>
+        <LogOut size={20} aria-hidden="true" />
+        <span>Log out</span>
+      </button>
     </aside>
   );
 }

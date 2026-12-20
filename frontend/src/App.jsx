@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom
 import PublicLayout from "./layouts/PublicLayout";
 import DashboardLayout from "./layouts/DashboardLayout";
 import ScrollToTop from "./components/ScrollToTop";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 import HomePage from "./pages/HomePage";
 import ExplorePage from "./pages/ExplorePage";
@@ -45,17 +46,19 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        <Route element={<DashboardShell activePage="/dashboard" />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
-        </Route>
-        <Route element={<DashboardShell activePage="/itinerary" />}>
-          <Route path="/itinerary" element={<ItineraryPage />} />
-          <Route path="/itinerary/new" element={<ItineraryFormPage />} />
-          <Route path="/itinerary/edit/:id" element={<ItineraryFormPage />} />
-          <Route path="/itinerary-form" element={<ItineraryFormPage />} />
-        </Route>
-        <Route element={<DashboardShell activePage="/profile" />}>
-          <Route path="/profile" element={<ProfilePage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route element={<DashboardShell activePage="/dashboard" />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
+          <Route element={<DashboardShell activePage="/itinerary" />}>
+            <Route path="/itinerary" element={<ItineraryPage />} />
+            <Route path="/itinerary/new" element={<ItineraryFormPage />} />
+            <Route path="/itinerary/edit/:id" element={<ItineraryFormPage />} />
+            <Route path="/itinerary-form" element={<ItineraryFormPage />} />
+          </Route>
+          <Route element={<DashboardShell activePage="/profile" />}>
+            <Route path="/profile" element={<ProfilePage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<PublicShell />}>
@@ -67,3 +70,4 @@ function App() {
 }
 
 export default App;
+
