@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout";
 import Input from "../components/Input";
 import Button from "../components/Button";
-import { getUsers, setCurrentUser } from "../data/storage";
-function LoginPage() {
+import { useAuth, DEMO_USER } from "../context/AuthContext";function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
@@ -13,16 +13,13 @@ function LoginPage() {
     e.preventDefault();
     const newErrors = {};
     if (email.trim() === "") newErrors.email = "Email is required.";
-    else if (!email.includes("@"))
+    else if (!/^\S+@\S+\.\S+$/.test(email.trim()))
       newErrors.email = "Please enter a valid email.";
     if (password === "") newErrors.password = "Password is required.";
     if (Object.keys(newErrors).length > 0) return setErrors(newErrors);
-    const user = getUsers().find(
-      (u) => u.email === email.trim().toLowerCase() && u.password === password,
-    );
-    if (!user) return setErrors({ form: "Incorrect email or password." });
-    setCurrentUser({ name: user.name, email: user.email });
-    navigate("/dashboard");
+    const result = login(email, password);
+    if (!result.ok) return setErrors({ form: result.error });
+    navigate(location.state?.from?.pathname || "/dashboard", { replace: true });
   }
   return (
     <AuthLayout image="https://images.unsplash.com/photo-1560930950-5cc20e80e392?auto=format&fit=crop&w=1200&q=88">
@@ -30,8 +27,14 @@ function LoginPage() {
         <span className="kicker">WELCOME BACK</span>
         <h1>Good to see you again.</h1>
         <p>Sign in to continue planning moments worth remembering.</p>
-        {errors.form && <p className="input-error">{errors.form}</p>}
-        <Input
+        {location.state?.from && !errors.form && (
+          <p role="status">Please log in to access that page.</p>
+        )}
+        {errors.form && (
+          <p className="input-error" role="alert">
+            {errors.form}
+          </p>
+        )}        <Input
           className="my-4"
           label="Email address"
           type="email"
@@ -49,6 +52,9 @@ function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password}
         />
+        <p className="switch">
+          Demo account: {DEMO_USER.email} / {DEMO_USER.password}
+        </p>
         <div className="auth-options">
           <label>
             <input type="checkbox" /> Remember me
