@@ -1,18 +1,29 @@
 ﻿import Logo from "./Logo";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
+
+  const { isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/", { replace: true });
+  }
+
   return (
     <header className="navbar">
       <Logo />
 
       <nav className="navbar-links" aria-label="Primary navigation">
-        <a href="/explore">Explore</a>
-        <a href="/itinerary">My Itinerary</a>
-        <a href="/profile">Profile</a>
+        <NavLink to="/explore">Explore</NavLink>
+        <NavLink to="/itinerary">My Itinerary</NavLink>
+        <NavLink to="/profile">Profile</NavLink>
       </nav>
 
       <div className="navbar-actions">
-        <a href="/explore" className="search-btn" aria-label="Search events">
+        <Link to="/explore" className="search-btn" aria-label="Search events">
           <svg
             width="20"
             height="20"
@@ -27,11 +38,17 @@ function Navbar() {
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-        </a>
+        </Link>
 
-        <a href="/login" className="login-btn">
-          Log in
-        </a>
+        {isAuthenticated ? (
+          <button onClick={handleLogout} className="login-btn">
+            Log out
+          </button>
+        ) : (
+          <Link to="/login" className="login-btn">
+            Log in
+          </Link>
+        )}
       </div>
     </header>
   );
