@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import PublicLayout from "./layouts/PublicLayout";
 import DashboardLayout from "./layouts/DashboardLayout";
 import ScrollToTop from "./components/ScrollToTop";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { applyTheme, getStoredTheme } from "./data/storage";
 
 import HomePage from "./pages/HomePage";
 import ExplorePage from "./pages/ExplorePage";
@@ -31,7 +33,15 @@ function DashboardShell({ activePage }) {
   );
 }
 
+if (typeof document !== "undefined") {
+  applyTheme(getStoredTheme());
+}
+
 function App() {
+  useEffect(() => {
+    applyTheme(getStoredTheme());
+  }, []);
+
   return (
     <BrowserRouter>
       <ScrollToTop />

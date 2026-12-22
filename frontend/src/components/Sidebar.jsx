@@ -1,10 +1,12 @@
 ﻿import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 import {
   LayoutDashboard,
   Compass,
   CalendarDays,
   Heart,
   UserRound,
+  LogOut,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -40,7 +42,7 @@ const menuItems = [
 
 function Sidebar() {
 
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -75,6 +77,7 @@ function Sidebar() {
         })}
       </nav>
 
+      <ThemeToggle className="theme-toggle-sidebar" showLabel />
       <NavLink to="/profile" className="sidebar-account">
         <div className="account-avatar">
           <UserRound size={20} aria-hidden="true" />

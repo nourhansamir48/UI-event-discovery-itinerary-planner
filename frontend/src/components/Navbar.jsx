@@ -1,6 +1,7 @@
 ﻿import Logo from "./Logo";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import ThemeToggle from "./ThemeToggle";
 
 function Navbar() {
 
@@ -23,6 +24,7 @@ function Navbar() {
       </nav>
 
       <div className="navbar-actions">
+        <ThemeToggle className="theme-toggle-navbar" />
         <Link to="/explore" className="search-btn" aria-label="Search events">
           <svg
             width="20"

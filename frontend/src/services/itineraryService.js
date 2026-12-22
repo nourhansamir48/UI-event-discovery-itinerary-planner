@@ -121,3 +121,79 @@ export async function deleteItineraryItem(id, userId = DEFAULT_USER_ID) {
 
   return id;
 }
+
+export async function reorderItineraryItems(
+  nextItems,
+  userId = DEFAULT_USER_ID
+) {
+  if (!Array.isArray(nextItems)) {
+    throw new Error("Invalid itinerary order.");
+  }
+
+  const current = await fetchItinerary(userId);
+  const byId = new Map(current.map(item => [String(item.id), item]));
+  const ids = new Set(nextItems.map(item => String(item.id)));
+
+  if (
+    ids.size !== nextItems.length ||
+    ids.size !== byId.size ||
+    [...ids].some(id => !byId.has(id))
+  ) {
+    throw new Error("Itinerary changed. Reload and try again.");
+  }
+
+  const changes = nextItems.map(next => {
+    const previous = byId.get(String(next.id));
+
+    if (
+      !isValidDateString(next.date) ||
+      (next.order != null &&
+        (!Number.isInteger(next.order) || next.order < 0))
+    ) {
+      throw new Error("Invalid itinerary date or order.");
+    }
+
+    return { previous, next };
+  }).filter(({ previous, next }) =>
+    previous.date !== next.date ||
+    previous.order !== next.order
+  );
+
+  const attempted = [];
+
+  try {
+    for (const change of changes) {
+      attempted.push(change);
+
+      await updateItineraryItem(
+        change.next.id,
+        {
+          date: change.next.date,
+          order: change.next.order ?? null
+        },
+        userId
+      );
+    }
+  } catch (error) {
+    const results = await Promise.allSettled(
+      attempted.map(({ previous }) =>
+        updateItineraryItem(
+          previous.id,
+          {
+            date: previous.date,
+            order: previous.order ?? null
+          },
+          userId
+        )
+      )
+    );
+
+    if (results.some(result => result.status === "rejected")) {
+      throw new Error("Order save failed. Reload to verify saved changes.");
+    }
+
+    throw error;
+  }
+
+  return nextItems;
+}

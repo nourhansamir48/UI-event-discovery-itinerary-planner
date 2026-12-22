@@ -1,7 +1,66 @@
 const USERS_KEY = "gatherUsers";
 const CURRENT_USER_KEY = "gatherCurrentUser";
 const ITINERARY_KEY = "gatherItinerary";
-const ASYNC_DELAY_MS = 120;
+const THEME_KEY = "gatherTheme";
+const pendingOperations = new Map();
+
+export function getStoredTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+export function applyTheme(theme) {
+  const normalized = theme === "dark" ? "dark" : "light";
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.theme = normalized;
+  }
+  if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+    window.dispatchEvent(
+      new CustomEvent("gather-theme-change", { detail: normalized })
+    );
+  }
+  return normalized;
+}
+
+export function saveTheme(theme) {
+  const normalized = theme === "dark" ? "dark" : "light";
+  try {
+    localStorage.setItem(THEME_KEY, normalized);
+  } catch {
+    // Ignore storage quota errors and still apply theme in memory.
+  }
+  return applyTheme(normalized);
+}
+
+export function toggleStoredTheme() {
+  const current =
+    typeof document !== "undefined" && document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme
+      : getStoredTheme();
+  return saveTheme(current === "dark" ? "light" : "dark");
+}
+
+export function startOptimisticOperation(opId, runner) {
+  if (pendingOperations.has(opId)) {
+    return pendingOperations.get(opId);
+  }
+  const promise = Promise.resolve()
+    .then(runner)
+    .finally(() => {
+      setTimeout(() => {
+        pendingOperations.delete(opId);
+      }, 5000);
+    });
+  pendingOperations.set(opId, promise);
+  return promise;
+}
+
+export function getPendingOperation(opId) {
+  return pendingOperations.get(opId) || null;
+}
 
 export const getUsers = () =>
   JSON.parse(localStorage.getItem(USERS_KEY)) || [];
@@ -26,127 +85,34 @@ export const getItinerary = () => {
 export const saveItinerary = (items) =>
   localStorage.setItem(ITINERARY_KEY, JSON.stringify(items));
 
-function delay(ms = ASYNC_DELAY_MS) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+export async function fetchItinerary(...args) {
+  const service = await import("../services/itineraryService.js");
+  return service.fetchItinerary(...args);
 }
 
-function readItineraryStrict() {
-  try {
-    const raw = localStorage.getItem(ITINERARY_KEY);
-    if (raw === null || raw === "") {
-      return [];
-    }
-    const parsed = JSON.parse(raw);
-    if (
-      !Array.isArray(parsed) ||
-      !parsed.every(
-        (entry) => entry && typeof entry === "object" && !Array.isArray(entry)
-      )
-    ) {
-      throw new Error("Invalid itinerary data format.");
-    }
-    return parsed;
-  } catch {
-    throw new Error(
-      "Unable to load your itinerary. Saved data appears corrupted or storage is unavailable."
-    );
-  }
+export async function fetchItineraryItem(...args) {
+  const service = await import("../services/itineraryService.js");
+  return service.fetchItineraryItem(...args);
 }
 
-function assertValidPayload(itemData) {
-  if (
-    !itemData ||
-    typeof itemData !== "object" ||
-    !itemData.eventId ||
-    !itemData.date ||
-    !itemData.startTime ||
-    !itemData.endTime
-  ) {
-    throw new Error("Please complete all required itinerary fields.");
-  }
+export async function createItineraryItem(...args) {
+  const service = await import("../services/itineraryService.js");
+  return service.createItineraryItem(...args);
 }
 
-function writeItineraryStrict(items) {
-  try {
-    localStorage.setItem(ITINERARY_KEY, JSON.stringify(items));
-  } catch {
-    throw new Error(
-      "Unable to save changes. Browser storage may be full or unavailable."
-    );
-  }
+export async function updateItineraryItem(...args) {
+  const service = await import("../services/itineraryService.js");
+  return service.updateItineraryItem(...args);
 }
 
-function generateItineraryId() {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+export async function deleteItineraryItem(...args) {
+  const service = await import("../services/itineraryService.js");
+  return service.deleteItineraryItem(...args);
 }
 
-/*
- * Async CRUD helpers currently persist via localStorage because no backend API
- * service exists in the project yet. Once the backend team provides the API
- * service, these functions can be swapped to call the real endpoints.
- */
-
-export async function fetchItinerary() {
-  await delay();
-  return readItineraryStrict();
-}
-
-export async function fetchItineraryItem(id) {
-  const items = await fetchItinerary();
-  return items.find((item) => String(item.id) === String(id)) || null;
-}
-
-export async function createItineraryItem(itemData) {
-  await delay();
-  assertValidPayload(itemData);
-  const items = readItineraryStrict();
-  const now = new Date().toISOString();
-  const newItem = {
-    ...itemData,
-    id: generateItineraryId(),
-    createdAt: now,
-    updatedAt: now,
-  };
-  writeItineraryStrict([...items, newItem]);
-  return newItem;
-}
-
-export async function updateItineraryItem(id, itemData) {
-  await delay();
-  assertValidPayload(itemData);
-  const items = readItineraryStrict();
-  const existingIndex = items.findIndex((item) => String(item.id) === String(id));
-  if (existingIndex === -1) {
-    throw new Error("Itinerary event not found.");
-  }
-  const existing = items[existingIndex];
-  const updatedItem = {
-    ...existing,
-    ...itemData,
-    id: existing.id,
-    createdAt: existing.createdAt || new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-  const nextItems = items.map((item, idx) =>
-    idx === existingIndex ? updatedItem : item
-  );
-  writeItineraryStrict(nextItems);
-  return updatedItem;
-}
-
-export async function deleteItineraryItem(id) {
-  await delay();
-  const items = readItineraryStrict();
-  const exists = items.some((item) => String(item.id) === String(id));
-  if (!exists) {
-    throw new Error("Itinerary event not found.");
-  }
-  const nextItems = items.filter((item) => String(item.id) !== String(id));
-  writeItineraryStrict(nextItems);
-  return id;
+export async function reorderItineraryItems(...args) {
+  const service = await import("../services/itineraryService.js");
+  return service.reorderItineraryItems(...args);
 }
 
 export function timeToMinutes(timeStr) {

@@ -5417,13 +5417,25 @@ img {
 
 @media (max-width: 640px) {
   .itinerary-page .schedule-card {
-    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 8px 10px;
   }
 
-  .itinerary-page .schedule-card .itinerary-actions {
-    grid-column: 2;
+  .itinerary-page .schedule-card > .schedule-card-lead {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  .itinerary-page .schedule-card > .schedule-card-body {
+    grid-area: 1 / 2;
+    min-width: 0;
+  }
+
+  .itinerary-page .schedule-card > .itinerary-actions {
+    grid-area: 2 / 1 / 3 / -1;
     justify-self: end;
-    margin-top: 4px;
+    margin-top: 2px;
   }
 
   .itinerary-page .warning {
@@ -5444,4 +5456,612 @@ img {
     max-width: none;
     width: 100%;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Bonus — Rich Interactive UX (Optimistic, Drag & Drop, Shortcuts, Dark Mode)
+   -------------------------------------------------------------------------- */
+
+.itinerary-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.itinerary-page .schedule-card {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: start;
+  gap: 8px 10px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease,
+    border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.itinerary-page .schedule-card > .schedule-card-lead {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.itinerary-page .schedule-card > .schedule-card-body {
+  grid-area: 1 / 2;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.itinerary-page .schedule-card > .itinerary-actions {
+  grid-area: 2 / 1 / 3 / -1;
+  justify-self: end;
+  margin-top: 2px;
+}
+
+.itinerary-page .schedule-card[draggable="true"] {
+  cursor: grab;
+}
+
+.itinerary-page .schedule-card[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.itinerary-page .schedule-card.is-dragging {
+  opacity: 0.55;
+  transform: scale(0.99);
+}
+
+.itinerary-page .schedule-card.is-drag-over {
+  border: 2px dashed var(--indigo);
+  background: #f5f3ff;
+}
+
+.itinerary-page .day.is-drag-over {
+  outline: 2px dashed var(--indigo);
+  outline-offset: -2px;
+}
+
+.itinerary-page .schedule-card-lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.itinerary-page .schedule-card-lead > img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.itinerary-page .drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  cursor: grab;
+  padding: 4px 2px;
+  border-radius: 4px;
+}
+
+.itinerary-page .schedule-card:hover .drag-handle {
+  color: var(--indigo);
+}
+
+.itinerary-page .schedule-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.itinerary-page .optimistic-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: var(--indigo);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.itinerary-page .itinerary-actions .reorder-btn:hover:not(:disabled) {
+  background: #efedff;
+  color: var(--indigo);
+}
+
+.itinerary-page .itinerary-actions .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.itinerary-reorder-hint {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.itinerary-reorder-hint kbd,
+.shortcuts-btn kbd,
+.shortcut-keys kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #f3f4f6;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.shortcuts-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.shortcuts-btn:hover {
+  border-color: var(--indigo);
+  color: var(--indigo);
+  background: #faf9ff;
+}
+
+.form-intro {
+  align-items: center;
+}
+
+.form-intro-copy {
+  flex: 1;
+}
+
+/* Shortcuts Modal */
+
+.shortcuts-dialog {
+  max-width: 460px;
+}
+
+.shortcuts-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.shortcuts-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.shortcuts-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #efedff;
+  color: var(--indigo);
+  display: grid;
+  place-items: center;
+}
+
+.shortcuts-header h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  letter-spacing: -0.3px;
+}
+
+.shortcuts-header p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.shortcuts-close {
+  background: transparent;
+  border: 0;
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shortcuts-close:hover {
+  background: #f3f4f6;
+  color: var(--ink);
+}
+
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8f8fa;
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.shortcut-desc {
+  color: var(--ink);
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* Theme Toggle */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-charcoal);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.theme-toggle-navbar {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.theme-toggle-sidebar {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  margin-top: 12px;
+  justify-content: flex-start;
+}
+
+@media (max-width: 1024px) {
+  .theme-toggle-sidebar {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .theme-toggle-sidebar span {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .theme-toggle-sidebar {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 60;
+    width: 40px;
+    height: 40px;
+    margin-top: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .itinerary-page .schedule-card-lead > img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .form-intro {
+    flex-wrap: wrap;
+  }
+
+  .shortcuts-btn {
+    height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Dark Mode Theme Support (All Pages & Components)
+   -------------------------------------------------------------------------- */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #8b7cf6;
+  --color-primary-dark: #7463ee;
+  --color-primary-light: #262147;
+  --color-background: #0f1117;
+  --color-surface: #181b25;
+  --color-charcoal: #f3f4f6;
+  --color-muted: #9ca3af;
+  --color-border: #2a2f3e;
+  --color-footer: #0b0d14;
+
+  --indigo: #8b7cf6;
+  --ink: #f3f4f6;
+  --muted: #9ca3af;
+  --soft: #1f2330;
+  --line: #2a2f3e;
+  --white: #181b25;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  color: #f3f4f6;
+  background: #0f1117;
+}
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .screen,
+:root[data-theme="dark"] .public-layout,
+:root[data-theme="dark"] .dashboard-layout,
+:root[data-theme="dark"] .auth {
+  background: #0f1117;
+  color: #f3f4f6;
+}
+
+:root[data-theme="dark"] .soft-bg {
+  background: #141720;
+}
+
+:root[data-theme="dark"] .navbar,
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .header {
+  background: #151822;
+  border-color: #2a2f3e;
+}
+
+:root[data-theme="dark"] .logo {
+  color: #f9fafb;
+}
+
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .stat,
+:root[data-theme="dark"] .event-card,
+:root[data-theme="dark"] .shared-card,
+:root[data-theme="dark"] .form-card,
+:root[data-theme="dark"] .booking,
+:root[data-theme="dark"] .ed-page .booking,
+:root[data-theme="dark"] .ed-page .ed-filter-panel,
+:root[data-theme="dark"] .filter-bar,
+:root[data-theme="dark"] .category-row button,
+:root[data-theme="dark"] .category-row a,
+:root[data-theme="dark"] .confirm-dialog,
+:root[data-theme="dark"] .settings-nav a,
+:root[data-theme="dark"] .hero-search,
+:root[data-theme="dark"] .floating-date,
+:root[data-theme="dark"] .floating-card {
+  background: #181b25;
+  border-color: #2a2f3e;
+  color: #f3f4f6;
+}
+
+:root[data-theme="dark"] .hero {
+  background: #181b25;
+}
+
+:root[data-theme="dark"] .hero-art:after {
+  background:
+    linear-gradient(90deg, #181b25 0, #0000 35%),
+    linear-gradient(#0000 40%, #0b0d14cc);
+}
+
+:root[data-theme="dark"] .hero-search input,
+:root[data-theme="dark"] .field input,
+:root[data-theme="dark"] .field select,
+:root[data-theme="dark"] .field textarea,
+:root[data-theme="dark"] .ed-field input,
+:root[data-theme="dark"] .ed-field select,
+:root[data-theme="dark"] .panel-head select,
+:root[data-theme="dark"] .input-wrapper,
+:root[data-theme="dark"] .shared-input,
+:root[data-theme="dark"] .profile-page .field input[readonly] {
+  background: #11141d;
+  border-color: #2e3446;
+  color: #f3f4f6;
+}
+
+:root[data-theme="dark"] .btn.outline,
+:root[data-theme="dark"] .shared-button.outline,
+:root[data-theme="dark"] .shortcuts-btn,
+:root[data-theme="dark"] .itinerary-page .day-add-link,
+:root[data-theme="dark"] .ed-page .ed-page-number {
+  background: #1f2330;
+  border-color: #363c52;
+  color: #e5e7eb;
+}
+
+:root[data-theme="dark"] .shortcuts-btn:hover,
+:root[data-theme="dark"] .itinerary-page .day-add-link:hover,
+:root[data-theme="dark"] .btn.outline:hover {
+  background: #282c3f;
+  border-color: #8b7cf6;
+  color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .btn.soft,
+:root[data-theme="dark"] .shared-button.soft,
+:root[data-theme="dark"] .badge,
+:root[data-theme="dark"] .stat-icon,
+:root[data-theme="dark"] .form-icon,
+:root[data-theme="dark"] .shortcuts-icon,
+:root[data-theme="dark"] .itinerary-state-card .empty-state-icon,
+:root[data-theme="dark"] .form-page .selected-event-placeholder,
+:root[data-theme="dark"] .category-row button > span,
+:root[data-theme="dark"] .category-row a > span,
+:root[data-theme="dark"] .date-box,
+:root[data-theme="dark"] .ed-page .pill {
+  background: #262147;
+  color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .badge.green {
+  background: #143326;
+  color: #6ee7b7;
+}
+
+:root[data-theme="dark"] .itinerary-page .schedule-card,
+:root[data-theme="dark"] .shortcut-row,
+:root[data-theme="dark"] .up-row,
+:root[data-theme="dark"] .preference-grid button,
+:root[data-theme="dark"] .ed-page .ed-agenda li,
+:root[data-theme="dark"] .mini-map {
+  background: #12151e;
+  border-color: #2a2f3e;
+  color: #f3f4f6;
+}
+
+:root[data-theme="dark"] .itinerary-page .schedule-card.is-drag-over {
+  background: #211d3a;
+  border-color: #8b7cf6;
+}
+
+:root[data-theme="dark"] .itinerary-page .schedule-card.has-conflict {
+  background: #292011;
+  border-color: #d97706;
+}
+
+:root[data-theme="dark"] .itinerary-page .itinerary-notes,
+:root[data-theme="dark"] .selected-event span,
+:root[data-theme="dark"] .account-info span,
+:root[data-theme="dark"] .ed-note {
+  color: #9ca3af;
+}
+
+:root[data-theme="dark"] .selected-event {
+  background: #141724;
+  border-color: #3a3466;
+}
+
+:root[data-theme="dark"] .itinerary-page .warning,
+:root[data-theme="dark"] .itinerary-conflict-banner,
+:root[data-theme="dark"] .form-page .form-conflict-warning,
+:root[data-theme="dark"] .toast-warning {
+  background: #292011;
+  border-color: #78350f;
+  color: #fcd34d;
+}
+
+:root[data-theme="dark"] .itinerary-conflict-banner p,
+:root[data-theme="dark"] .form-page .form-conflict-warning p {
+  color: #fde68a;
+}
+
+:root[data-theme="dark"] .itinerary-error-banner,
+:root[data-theme="dark"] .form-page .form-alert-error,
+:root[data-theme="dark"] .toast-error {
+  background: #2c1518;
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] .toast-success {
+  background: #112a1d;
+  border-color: #166534;
+  color: #86efac;
+}
+
+:root[data-theme="dark"] .toast-info {
+  background: #1f1c38;
+  border-color: #4c3fb0;
+  color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .itinerary-reorder-hint kbd,
+:root[data-theme="dark"] .shortcuts-btn kbd,
+:root[data-theme="dark"] .shortcut-keys kbd {
+  background: #252a38;
+  border-color: #3a4155;
+  color: #f3f4f6;
+}
+
+:root[data-theme="dark"] .sidebar-link:hover {
+  background: #222638;
+  color: #f3f4f6;
+}
+
+:root[data-theme="dark"] .sidebar-link.active {
+  background: #262147;
+  color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .dough:before {
+  background: #181b25;
+}
+
+:root[data-theme="dark"] .dough > div {
+  background: #181b25;
+  color: #f3f4f6;
+}
+
+:root[data-theme="dark"] .toggle {
+  background: #374151;
+}
+
+:root[data-theme="dark"] .toggle.on {
+  background: #8b7cf6;
+}
+
+:root[data-theme="dark"] .save {
+  background: #1f2330;
+  color: #f3f4f6;
+}
+
+:root[data-theme="dark"] .shortcuts-close:hover,
+:root[data-theme="dark"] .itinerary-page .itinerary-actions .edit-btn:hover,
+:root[data-theme="dark"] .itinerary-page .itinerary-actions .reorder-btn:hover:not(:disabled) {
+  background: #262147;
+  color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .itinerary-page .itinerary-actions .delete-btn:hover {
+  background: #3b181d;
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] .date-range {
+  background: #1f2330;
+  border-color: #2a2f3e;
+  color: #e5e7eb;
+}
+
+:root[data-theme="dark"] .event-link:hover,
+:root[data-theme="dark"] .navbar-links a:hover {
+  color: #c4b5fd;
 }

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   AlertTriangle,
   CalendarDays,
   Check,
+  Keyboard,
   Loader2,
 } from "lucide-react";
 import { events, eventsById } from "../data/gatherData";
@@ -15,14 +16,24 @@ import {
   formatTimeRange,
   getTodayDateString,
   isValidDateString,
+  startOptimisticOperation,
   timeToMinutes,
+  toggleStoredTheme,
   updateItineraryItem,
 } from "../data/storage";
 import Button from "../components/Button";
+import KeyboardShortcutsModal from "../components/KeyboardShortcutsModal";
 import Toast from "../components/Toast";
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MAX_NOTES_LENGTH = 500;
+
+const FORM_SHORTCUTS = [
+  { keys: ["Ctrl / Cmd", "Enter"], description: "Save itinerary event" },
+  { keys: ["Esc"], description: "Cancel and return to itinerary" },
+  { keys: ["T"], description: "Toggle Light / Dark mode" },
+  { keys: ["?"], description: "Show keyboard shortcuts" },
+];
 
 const emptyForm = {
   eventId: "",
@@ -32,6 +43,17 @@ const emptyForm = {
   timeZone: "Central European Time",
   notes: "",
 };
+
+function isEditableElement(target) {
+  if (!target || typeof target.tagName !== "string") return false;
+  const tag = target.tagName.toUpperCase();
+  return (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    Boolean(target.isContentEditable)
+  );
+}
 
 function Field({ label, required = false, error, children }) {
   return (
@@ -105,6 +127,7 @@ function ItineraryFormPage() {
   const navigate = useNavigate();
   const { id } = useParams();
   const [searchParams] = useSearchParams();
+  const formRef = useRef(null);
   const isEditMode = Boolean(id);
 
   const initialDateParam = searchParams.get("date");
@@ -124,6 +147,7 @@ function ItineraryFormPage() {
   const [submitError, setSubmitError] = useState("");
   const [toast, setToast] = useState(null);
   const [reloadCount, setReloadCount] = useState(0);
+  const [showShortcuts, setShowShortcuts] = useState(false);
 
   const handleCloseToast = useCallback(() => {
     setToast(null);
@@ -185,6 +209,60 @@ function ItineraryFormPage() {
     };
   }, [id, isEditMode, initialDate, reloadCount]);
 
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        if (!isLoading && !loadError && !notFound && !showShortcuts) {
+          event.preventDefault();
+          formRef.current?.requestSubmit();
+        }
+        return;
+      }
+
+      if (event.key === "Escape") {
+        if (showShortcuts) {
+          event.preventDefault();
+          setShowShortcuts(false);
+          return;
+        }
+        if (!isEditableElement(event.target)) {
+          event.preventDefault();
+          navigate("/itinerary");
+        }
+        return;
+      }
+
+      if (isEditableElement(event.target)) {
+        return;
+      }
+
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+
+      if (event.key === "?" || (event.shiftKey && event.key === "/")) {
+        event.preventDefault();
+        setShowShortcuts((open) => !open);
+        return;
+      }
+
+      if (event.key.toLowerCase() === "t") {
+        event.preventDefault();
+        const nextTheme = toggleStoredTheme();
+        setToast({
+          type: "info",
+          message:
+            nextTheme === "dark"
+              ? "Switched to Dark mode."
+              : "Switched to Light mode.",
+        });
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isLoading, loadError, notFound, showShortcuts, navigate]);
+
   const conflicts = useMemo(() => {
     if (
       !isValidDateString(form.date) ||
@@ -212,7 +290,7 @@ function ItineraryFormPage() {
     }
   }
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault();
     if (isSubmitting) return;
 
@@ -234,33 +312,26 @@ function ItineraryFormPage() {
       notes: form.notes.trim(),
     };
 
-    try {
-      if (isEditMode) {
-        await updateItineraryItem(id, payload);
-      } else {
-        await createItineraryItem(payload);
-      }
+    const opId = `op-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const targetId = isEditMode ? id : `temp-${Date.now()}`;
 
-      navigate("/itinerary", {
-        state: {
-          toast: {
-            type: "success",
-            message: isEditMode
-              ? "Itinerary event updated successfully."
-              : "Event added to your itinerary.",
-          },
+    startOptimisticOperation(opId, () =>
+      isEditMode
+        ? updateItineraryItem(id, payload)
+        : createItineraryItem(payload)
+    );
+
+    navigate("/itinerary", {
+      state: {
+        optimistic: {
+          opId,
+          type: isEditMode ? "update" : "create",
+          targetId,
+          payload,
+          baseline: existingItems,
         },
-      });
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Something went wrong while saving your itinerary.";
-      setSubmitError(message);
-      setToast({ type: "error", message });
-    } finally {
-      setIsSubmitting(false);
-    }
+      },
+    });
   }
 
   const selectedEvent = eventsById[form.eventId];
@@ -343,17 +414,32 @@ function ItineraryFormPage() {
         {isEditMode ? "Edit event" : "Add event"}
       </div>
 
-      <form className="form-card" onSubmit={handleSubmit} noValidate>
+      <form
+        ref={formRef}
+        className="form-card"
+        onSubmit={handleSubmit}
+        noValidate
+      >
         <div className="form-intro">
           <div className="form-icon" aria-hidden="true">
             <CalendarDays size={22} />
           </div>
-          <div>
+          <div className="form-intro-copy">
             <h1>
               {isEditMode ? "Edit itinerary event" : "Add event to itinerary"}
             </h1>
             <p>Build your schedule and make every moment count.</p>
           </div>
+          <button
+            type="button"
+            className="shortcuts-btn"
+            onClick={() => setShowShortcuts(true)}
+            aria-label="Show keyboard shortcuts"
+          >
+            <Keyboard size={16} aria-hidden="true" />
+            <span>Shortcuts</span>
+            <kbd>?</kbd>
+          </button>
         </div>
 
         {submitError && (
@@ -537,6 +623,12 @@ function ItineraryFormPage() {
           </Button>
         </div>
       </form>
+
+      <KeyboardShortcutsModal
+        isOpen={showShortcuts}
+        onClose={() => setShowShortcuts(false)}
+        shortcuts={FORM_SHORTCUTS}
+      />
     </div>
   );
 }
