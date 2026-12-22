@@ -328,6 +328,7 @@ function ItineraryFormPage() {
           type: isEditMode ? "update" : "create",
           targetId,
           payload,
+          baseline: existingItems,
         },
       },
     });

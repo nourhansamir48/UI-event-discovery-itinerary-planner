@@ -22,7 +22,6 @@ import {
   formatDayHeader,
   formatTime12h,
   formatTimeRange,
-  getItinerary,
   getPendingOperation,
   isValidDateString,
   reorderItineraryItems,
@@ -150,7 +149,7 @@ export default function ItineraryPage() {
     () => location.state?.optimistic || null
   );
   const [optimisticBaseline] = useState(() =>
-    initialOptimistic ? getItinerary() : []
+    initialOptimistic?.baseline || []
   );
 
   const [items, setItems] = useState(() =>
